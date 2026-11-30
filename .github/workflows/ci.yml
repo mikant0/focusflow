@@ -19,11 +19,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # SonarCloud için tam git geçmişi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: ESLint (hata 0 olmalı)
         run: npm run lint -- --max-warnings 0
       - name: TypeScript
@@ -37,3 +39,9 @@ jobs:
           name: coverage
           path: coverage/
           if-no-files-found: ignore
+      - name: SonarCloud analizi
+        # Dependabot PR'ları depo sırlarını göremez, bu yüzden atlanır.
+        if: github.actor != 'dependabot[bot]'
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
