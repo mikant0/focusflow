@@ -18,6 +18,7 @@
 | `sessions.ts` | Oturum kimliği, biten odak oturumunu göreve bağlı kayda çevirme, aynı oturumu bir kez ekleme, görev başına toplam süre (FR-04). |
 | `notifications.ts` | Bitiş anına yerel bildirim planlama/iptal (`expo-notifications`). |
 | `useFocusTimer.ts` | Mantığı ekrana bağlayan hook: saat güncellemesi, arka plandan dönüş, bildirim. |
+| `FocusTimerProvider.tsx` | Zamanlayıcı durumunu ekrandan bağımsız tutar; `App.tsx` en dışta sarmalar. Sekme değişince TimerScreen kapansa da oturum ve sayaç korunur. |
 | `TimerScreen.tsx` | Ekran: görev seçimi, süre girişi, sayaç ve düğmeler. |
 | `sampleTasks.ts` | Görevler modülü (FR-02) birleşene kadar örnek görevler. |
 
@@ -26,6 +27,7 @@
 - **T01** süre sınır değerleri 0 · 1 · 120 · 121 dk → `timerLogic.test.ts`
 - **T02** durum geçişleri ve arka plandan dönüşte kalan süre → `timerLogic.test.ts`, `TimerScreen.test.tsx`
 - **FR-04** göreve bağlama, iptalin eklenmemesi, aynı oturumun bir kez eklenmesi → `sessions.test.ts`
+- Sekme değişince (ekran kapanıp açılınca) sayaç ve oturumların korunması → `TimerScreen.test.tsx`
 
 ## Sonraki adımlar
 

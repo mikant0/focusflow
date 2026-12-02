@@ -7,7 +7,8 @@ import { colors, spacing } from '../../shared/theme';
 import { SAMPLE_TASKS } from './sampleTasks';
 import { totalFocusMs } from './sessions';
 import { DEFAULT_BREAK_MINUTES, DEFAULT_FOCUS_MINUTES, validateDurationMinutes } from './timerLogic';
-import { useFocusTimer } from './useFocusTimer';
+import { useFocusTimerContext } from './FocusTimerProvider';
+import type { FocusTimer } from './useFocusTimer';
 
 type Props = {
   /** Görev listesi; Esra'nın görev modülü birleşene kadar örnek görevler kullanılır. */
@@ -15,7 +16,7 @@ type Props = {
 };
 
 export function TimerScreen({ tasks = SAMPLE_TASKS }: Props) {
-  const timer = useFocusTimer();
+  const timer = useFocusTimerContext();
   const openTasks = tasks.filter((task) => !task.done);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(openTasks[0]?.id ?? null);
   const [minutesText, setMinutesText] = useState(String(DEFAULT_FOCUS_MINUTES));
@@ -120,7 +121,7 @@ function IdlePanel(props: IdlePanelProps) {
 }
 
 type ActivePanelProps = {
-  timer: ReturnType<typeof useFocusTimer>;
+  timer: FocusTimer;
   taskTitle: string | undefined;
   onStartBreak: () => void;
 };

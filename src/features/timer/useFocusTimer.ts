@@ -40,6 +40,8 @@ function applyTimer(model: Model, timer: TimerState): Model {
   return { timer, sessions: session ? addSession(model.sessions, session) : model.sessions };
 }
 
+export type FocusTimer = ReturnType<typeof useFocusTimer>;
+
 export function useFocusTimer() {
   const [model, setModel] = useState<Model>(INITIAL_MODEL);
   const [now, setNow] = useState(() => Date.now());
