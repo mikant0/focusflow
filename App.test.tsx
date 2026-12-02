@@ -11,6 +11,6 @@ describe('App', () => {
   it('sekmeye basınca ilgili modül ekranına geçer', async () => {
     await render(<App />);
     await fireEvent.press(screen.getByText('Görevler'));
-    expect(screen.getByText('Gereksinimler: FR-02')).toBeTruthy();
+    expect(await screen.findByLabelText('Yeni görev başlığı')).toBeTruthy();
   });
 });
