@@ -45,3 +45,19 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Firebase Emulator & Logs
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+serviceAccountKey.json
+*-firebase-adminsdk-*.json
+
+# Firebase Emulator & Logs
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+serviceAccountKey.json
+*-firebase-adminsdk-*.json

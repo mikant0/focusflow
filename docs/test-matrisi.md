@@ -20,7 +20,7 @@ Durum: ✅ main'de ve CI'da yeşil · 🟡 PR'da (inceleme bekliyor) · ⏳ hen�
 | T05 | Giriş / çıkış; çıkış sonrası özel veriye erişim | FR-01 | Entegrasyon | Black-box | Enes | — | ⏳ (#5) |
 | T06 | Görev CRUD; başlık 0 · 1 · 100 · 101 karakter | FR-02 | Entegrasyon | Denklik sınıfı | Esra | `src/features/tasks/taskModel.test.ts`, `TasksScreen.test.tsx` | 🟡 #24 |
 | T07 | Çift oturum: aynı oturum iki kez kaydedilmez | FR-04 | Entegrasyon | Black-box | İlker | `src/features/timer/sessions.test.ts` | 🟡 #22 |
-| T08 | Yetkisiz erişim: A kullanıcısı B'nin kaydını okuyamaz/yazamaz | NFR-04 | Entegrasyon | Olumsuz test | Enes | Firestore Emulator kural testleri (`npm run test:rules`) | 🟡 #26 |
+| T08 | Yetkisiz erişim: A kullanıcısı B'nin kaydını okuyamaz/yazamaz | NFR-04 | Entegrasyon | Olumsuz test | Enes | `src/shared/firestore.rules.test.ts` (`npm run test:rules`, Firestore Emulator) | ✅ #26 |
 | T09 | Çevrimdışı eşitleme: 20 kesinti senaryosu | FR-06, NFR-03 | Entegrasyon | Hata | Enes | — | ⏳ (#13) |
 
 ## Ölçüm, kullanıcı ve kabul testleri
@@ -46,5 +46,5 @@ Durum: ✅ main'de ve CI'da yeşil · 🟡 PR'da (inceleme bekliyor) · ⏳ hen�
 ## Eksikler ve takip
 
 - T04, T05, T09, T12 için henüz test yok; ilgili FR issue'ları (#14, #5, #13, #15) kapanmadan bu satırlar 🟡'ye dönmeli.
-- T08'in CI'da düzenli koşması #26'daki emulator adımına bağlı; merge sonrası CI çıktısıyla doğrulanacak.
+- T08 #26 ile main'e girdi; CI'daki `npm run test:rules` adımında her PR'da koşuyor.
 - `main` dal koruması (PR zorunlu, ≥ 1 onay, CI yeşil) repo ayarı olarak bekliyor (#17).

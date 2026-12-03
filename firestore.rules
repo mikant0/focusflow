@@ -1,0 +1,54 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Kullanıcı ana profil belgesi
+    match /users/{uid} {
+      allow read, create, update, delete: if isOwner(uid);
+
+      // Genel alt belge kuralı: yalnızca okuma izni (yazma kurallarını ezmemek için)
+      match /{document=**} {
+        allow read: if isOwner(uid);
+      }
+
+      // Görevler: başlık 1-100 karakter arası zorunlu (FR-02)
+      match /tasks/{taskId} {
+        allow create, update: if isOwner(uid)
+          && request.resource.data.title is string
+          && request.resource.data.title.size() >= 1
+          && request.resource.data.title.size() <= 100;
+        allow delete: if isOwner(uid);
+      }
+
+      // Odak oturumları (FR-03, FR-04)
+      match /sessions/{sessionId} {
+        allow create, update: if isOwner(uid)
+          && request.resource.data.taskId is string
+          && request.resource.data.taskId.size() >= 1;
+        allow delete: if isOwner(uid);
+      }
+
+      // Alışkanlıklar ve günlük işaretlemeler (FR-05)
+      match /habits/{habitId} {
+        allow create, update: if isOwner(uid)
+          && request.resource.data.title is string
+          && request.resource.data.title.size() >= 1
+          && request.resource.data.title.size() <= 100;
+        allow delete: if isOwner(uid);
+
+        match /checks/{dateId} {
+          allow create, update, delete: if isOwner(uid);
+        }
+      }
+    }
+
+    // Tanımlanmayan diğer tüm yollar varsayılan olarak kapalı (R1)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
