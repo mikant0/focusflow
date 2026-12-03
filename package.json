@@ -38,7 +38,8 @@
     "preset": "jest-expo",
     "testPathIgnorePatterns": [
       "/node_modules/",
-      "\\.rules\\.test\\.ts$"
+      "\\.rules\\.test\\.ts$",
+      "\\.emulator\\.test\\.ts$"
     ],
     "collectCoverageFrom": [
       "src/**/*.{ts,tsx}",
