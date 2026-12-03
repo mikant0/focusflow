@@ -1,7 +1,4 @@
 /// <reference types="node" />
-/**
- * @jest-environment node
- */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import {
@@ -10,32 +7,29 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, setLogLevel } from 'firebase/firestore';
 
-const PROJECT_ID = 'focusflow-rules-test';
+const PROJECT_ID = 'focusflow-7fe5f';
 const EMULATOR_HOST = '127.0.0.1';
 const EMULATOR_PORT = 8080;
 
 describe('T08 - Firestore güvenlik kuralları ve kullanıcı izolasyonu', () => {
-  let testEnv: RulesTestEnvironment | null = null;
+  let testEnv: RulesTestEnvironment;
 
   beforeAll(async () => {
-    try {
-      const rules = fs.readFileSync(
-        path.resolve(__dirname, '../../firestore.rules'),
-        'utf8'
-      );
-      testEnv = await initializeTestEnvironment({
-        projectId: PROJECT_ID,
-        firestore: {
-          host: EMULATOR_HOST,
-          port: EMULATOR_PORT,
-          rules,
-        },
-      });
-    } catch {
-      testEnv = null;
-    }
+    setLogLevel('error');
+    const rules = fs.readFileSync(
+      path.resolve(__dirname, '../../firestore.rules'),
+      'utf8'
+    );
+    testEnv = await initializeTestEnvironment({
+      projectId: PROJECT_ID,
+      firestore: {
+        host: EMULATOR_HOST,
+        port: EMULATOR_PORT,
+        rules,
+      },
+    });
   });
 
   afterEach(async () => {
@@ -51,8 +45,6 @@ describe('T08 - Firestore güvenlik kuralları ve kullanıcı izolasyonu', () =>
   });
 
   it('A kullanıcısı kendi verisine okuyup yazabilir, B kullanıcısının verisine erişemez', async () => {
-    if (!testEnv) return;
-
     await testEnv.withSecurityRulesDisabled(async (context) => {
       const adminDb = context.firestore();
       await setDoc(doc(adminDb, 'users/userB/tasks/task1'), {
@@ -87,9 +79,14 @@ describe('T08 - Firestore güvenlik kuralları ve kullanıcı izolasyonu', () =>
   });
 
   it('FR-02: 100 karakterden uzun veya boş görev başlığı reddedilir', async () => {
-    if (!testEnv) return;
-
     const userADb = testEnv.authenticatedContext('userA').firestore();
+
+    await assertSucceeds(
+      setDoc(doc(userADb, 'users/userA/tasks/maxLengthTitle'), {
+        title: 'a'.repeat(100),
+        done: false,
+      })
+    );
 
     await assertFails(
       setDoc(doc(userADb, 'users/userA/tasks/emptyTitle'), {

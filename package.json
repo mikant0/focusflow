@@ -31,14 +31,19 @@
     "test": "jest",
     "test:coverage": "jest --coverage",
     "check": "npm run lint && npm run typecheck && npm test",
-    "test:rules": "firebase emulators:exec --only auth,firestore \"npx jest src/shared/firestore.rules.test.ts\""
+    "test:rules": "firebase emulators:exec --only auth,firestore \"npx jest --config jest.rules.config.cjs\""
   },
   "private": true,
   "jest": {
     "preset": "jest-expo",
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "\\.rules\\.test\\.ts$"
+    ],
     "collectCoverageFrom": [
       "src/**/*.{ts,tsx}",
-      "!src/**/index.ts"
+      "!src/**/index.ts",
+      "!src/**/*.test.{ts,tsx}"
     ],
     "coverageReporters": [
       "text-summary",
