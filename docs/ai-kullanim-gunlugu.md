@@ -12,3 +12,4 @@ AI katkısı: **Düşük** (fikir/öneri alındı, çıktı kullanılmadı ya da
 | 2 | Faz 2 | Ekip | Faz 1 incelemesi, Faz 2 metni, sunum ve not taslağı | OpenAI ChatGPT / Codex | Gereksinimleri düzenleme; kabul kriteri, kalite kapısı, test ve risk önerileri | Yüksek | Öneriler ekipçe kontrol edildi |
 | 3 | Faz 2 | Ekip | İki taslağın birleştirilmesi ve sunum revizyonu | Claude | Faz 1 sunumu, iki ekip taslağı ve hocanın maddeleriyle birleşik sunum | Yüksek | Ekip eşikleri, atamaları ve ilerleme bilgisini onayladı |
 | 4 | 2026-11-14 | Hüseyin İyibaş | Repo iskeleti ve süreç dokümanları | Claude (Claude Code) | Expo iskeleti, klasör yapısı, CI, PR şablonu, README/CONTRIBUTING, issue metinleri | Yüksek | [doldurulacak: neyi kontrol ettiniz?] |
+| 7 | 2026-12-03 | Emir Biçen | #17: sır taraması (Gitleaks) ve T01–T12 test matrisi | Claude | CI iş akışı ve test matrisi dokümanının taslağı; PR #21 incelemesi | Yüksek | [doldurulacak: neyi kontrol ettiniz?] |
