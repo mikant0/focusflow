@@ -20,6 +20,7 @@ export type UseAuthState = {
   requestPasswordReset: (email: string) => Promise<AuthActionResult>;
   signOut: () => Promise<AuthActionResult>;
   resendVerification: () => Promise<AuthActionResult>;
+  deleteAccount: (password?: string) => Promise<AuthActionResult>;
   clearFeedback: () => void;
 };
 
@@ -138,6 +139,17 @@ export function useAuth(gateway?: AuthGateway): UseAuthState {
     });
   }, [activeGateway, runAction]);
 
+  const deleteAccount = useCallback(
+    async (password?: string): Promise<AuthActionResult> => {
+      return runAction(async () => {
+        await activeGateway.deleteAccount(password);
+        setUser(null);
+        return 'Hesabınız ve tüm verileriniz kalıcı olarak silindi.';
+      });
+    },
+    [activeGateway, runAction]
+  );
+
   return {
     user,
     loading,
@@ -149,6 +161,7 @@ export function useAuth(gateway?: AuthGateway): UseAuthState {
     requestPasswordReset,
     signOut,
     resendVerification,
+    deleteAccount,
     clearFeedback,
   };
 }

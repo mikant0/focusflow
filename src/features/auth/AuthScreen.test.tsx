@@ -12,6 +12,7 @@ function createMockGateway(initialUser: AuthUser | null = null): {
     signOut: jest.Mock;
     sendPasswordReset: jest.Mock;
     resendVerification: jest.Mock;
+    deleteAccount: jest.Mock;
   };
 } {
   let listener: ((user: AuthUser | null) => void) | null = null;
@@ -34,6 +35,9 @@ function createMockGateway(initialUser: AuthUser | null = null): {
 
   const sendPasswordReset = jest.fn(async () => undefined);
   const resendVerification = jest.fn(async () => true);
+  const deleteAccount = jest.fn(async () => {
+    listener?.(null);
+  });
 
   const gateway: AuthGateway = {
     subscribe: (onChange) => {
@@ -48,11 +52,12 @@ function createMockGateway(initialUser: AuthUser | null = null): {
     signOut,
     sendPasswordReset,
     resendVerification,
+    deleteAccount,
   };
 
   return {
     gateway,
-    mocks: { signIn, register, signOut, sendPasswordReset, resendVerification },
+    mocks: { signIn, register, signOut, sendPasswordReset, resendVerification, deleteAccount },
   };
 }
 
@@ -144,5 +149,27 @@ describe('AuthScreen (FR-01)', () => {
 
     expect(mocks.sendPasswordReset).not.toHaveBeenCalled();
     expect(screen.getByText('Geçerli bir e-posta adresi girin.')).toBeTruthy();
+  });
+
+  it('FR-08: hesap silme onayını iptal eder ve onaylanınca hesabı siler', async () => {
+    const { gateway, mocks } = createMockGateway({
+      uid: 'uid-del',
+      email: 'sil@example.com',
+      emailVerified: true,
+    });
+    await render(<AuthScreen gateway={gateway} />);
+
+    await fireEvent.press(screen.getByTestId('auth-open-delete-button'));
+    expect(screen.getByText('Hesabı kalıcı olarak sil')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('auth-cancel-delete-button'));
+    expect(screen.queryByText('Hesabı kalıcı olarak sil')).toBeNull();
+
+    await fireEvent.press(screen.getByTestId('auth-open-delete-button'));
+    await fireEvent.changeText(screen.getByLabelText('Mevcut parola (gerekirse)'), 'guclu1234');
+    await fireEvent.press(screen.getByTestId('auth-confirm-delete-button'));
+
+    expect(mocks.deleteAccount).toHaveBeenCalledWith('guclu1234');
+    expect(screen.getByText('Hesabınız ve tüm verileriniz kalıcı olarak silindi.')).toBeTruthy();
   });
 });

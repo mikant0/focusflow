@@ -44,6 +44,71 @@ function FeedbackBanner({ error, notice }: FeedbackProps) {
   return null;
 }
 
+type DeleteSectionProps = {
+  submitting: boolean;
+  onDeleteAccount: (password?: string) => void;
+};
+
+function DeleteAccountSection({ submitting, onDeleteAccount }: DeleteSectionProps) {
+  const [confirming, setConfirming] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
+
+  if (!confirming) {
+    return (
+      <Pressable
+        testID="auth-open-delete-button"
+        accessibilityRole="button"
+        disabled={submitting}
+        onPress={() => setConfirming(true)}
+        style={styles.dangerOutlineButton}
+      >
+        <Text style={styles.dangerOutlineText}>Hesabı ve Tüm Verileri Sil</Text>
+      </Pressable>
+    );
+  }
+
+  return (
+    <View style={styles.dangerCard}>
+      <Text style={styles.dangerTitle}>Hesabı kalıcı olarak sil</Text>
+      <Text style={styles.dangerHint}>
+        Görevleriniz, odak oturumlarınız ve alışkanlık kayıtlarınız geri alınamaz biçimde silinir.
+      </Text>
+      <TextInput
+        accessibilityLabel="Mevcut parola (gerekirse)"
+        autoCapitalize="none"
+        placeholder="Mevcut parolanız"
+        secureTextEntry
+        value={confirmPassword}
+        onChangeText={setConfirmPassword}
+        style={styles.input}
+      />
+      <View style={styles.dangerActions}>
+        <Pressable
+          testID="auth-cancel-delete-button"
+          accessibilityRole="button"
+          disabled={submitting}
+          onPress={() => {
+            setConfirming(false);
+            setConfirmPassword('');
+          }}
+          style={styles.cancelButton}
+        >
+          <Text style={styles.cancelButtonText}>Vazgeç</Text>
+        </Pressable>
+        <Pressable
+          testID="auth-confirm-delete-button"
+          accessibilityRole="button"
+          disabled={submitting}
+          onPress={() => onDeleteAccount(confirmPassword || undefined)}
+          style={[styles.dangerButton, submitting && styles.buttonDisabled]}
+        >
+          <Text style={styles.dangerButtonText}>Kalıcı Olarak Sil</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
 type SignedInViewProps = {
   user: AuthUser;
   submitting: boolean;
@@ -51,6 +116,7 @@ type SignedInViewProps = {
   notice: string | null;
   onResendVerification: () => void;
   onSignOut: () => void;
+  onDeleteAccount: (password?: string) => void;
 };
 
 function SignedInView({
@@ -60,9 +126,10 @@ function SignedInView({
   notice,
   onResendVerification,
   onSignOut,
+  onDeleteAccount,
 }: SignedInViewProps) {
   return (
-    <View style={styles.container}>
+    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>Hesap</Text>
       <View style={styles.card}>
         <Text style={styles.label}>Oturum açık</Text>
@@ -91,9 +158,11 @@ function SignedInView({
         >
           <Text style={styles.primaryButtonText}>Çıkış Yap</Text>
         </Pressable>
+
+        <DeleteAccountSection submitting={submitting} onDeleteAccount={onDeleteAccount} />
       </View>
       <FeedbackBanner error={error} notice={notice} />
-    </View>
+    </ScrollView>
   );
 }
 
@@ -236,6 +305,7 @@ export function AuthScreen({ gateway }: Props) {
     requestPasswordReset,
     signOut,
     resendVerification,
+    deleteAccount,
     clearFeedback,
   } = useAuth(gateway);
 
@@ -264,6 +334,9 @@ export function AuthScreen({ gateway }: Props) {
         }}
         onSignOut={() => {
           void signOut();
+        }}
+        onDeleteAccount={(currentPassword) => {
+          void deleteAccount(currentPassword);
         }}
       />
     );
@@ -457,6 +530,68 @@ const styles = StyleSheet.create({
   },
   noticeText: {
     color: '#166534',
+    fontSize: 14,
+  },
+  dangerOutlineButton: {
+    borderWidth: 1,
+    borderColor: '#DC2626',
+    borderRadius: 8,
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+    marginTop: spacing.xs,
+  },
+  dangerOutlineText: {
+    color: '#B91C1C',
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  dangerCard: {
+    marginTop: spacing.xs,
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    backgroundColor: '#FEF2F2',
+    borderRadius: 8,
+    padding: spacing.sm,
+    gap: spacing.xs,
+  },
+  dangerTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#991B1B',
+  },
+  dangerHint: {
+    fontSize: 12,
+    color: '#7F1D1D',
+  },
+  dangerActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  cancelButton: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+    borderRadius: 8,
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+  },
+  cancelButtonText: {
+    color: colors.text,
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  dangerButton: {
+    flex: 1,
+    backgroundColor: '#DC2626',
+    borderRadius: 8,
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+  },
+  dangerButtonText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
     fontSize: 14,
   },
 });

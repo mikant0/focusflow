@@ -19,6 +19,11 @@
 - `useSyncStatus.ts` / `SyncStatusBanner.tsx` / `SyncStatusBanner.test.tsx`: Eşitleme durumu göstergesi ve yeniden deneme arayüzü.
 - `sync.emulator.test.ts` (**T09**): Firebase Auth + Firestore Emulator üzerinde 20 hata enjeksiyonlu kesinti sonrası kayıp/çift kayıt olmadığını doğrulayan entegrasyon testi (`npm run test:rules`).
 
+## Dosyalar (FR-08)
+
+- `accountDeletion.ts` / `accountDeletion.test.ts`: Firestore alt koleksiyonlarını (`habits/checks`, `habits`, `tasks`, `sessions`, `users/{uid}`) aşağıdan yukarıya toplu silen akış (`ADR-0006`).
+- `accountDeletion.emulator.test.ts` (**T12**): Auth + Firestore Emulator üzerinde hesap ve alt koleksiyonların tamamen silindiğini, başka kullanıcının verisinin korunduğunu ve loglarda kişisel veri sızmadığını doğrulayan sistem/entegrasyon testi (`npm run test:rules`).
+
 ## Kurallar
 
 - Ekran bileşenleri (`*.tsx`) yalnızca arayüzü çizer.
