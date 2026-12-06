@@ -1,6 +1,17 @@
 import { useCallback, useState } from 'react';
 
-import { createHabit, type Habit, markDone, unmarkToday, validateHabitName } from './habitLogic';
+import {
+  createHabit,
+  type DateKey,
+  type Habit,
+  type HabitUpdateInput,
+  markDone,
+  toDateKey,
+  toggleCompletionOn,
+  unmarkToday,
+  updateHabitDetails,
+  validateHabitName,
+} from './habitLogic';
 
 let nextId = 0;
 function generateId(): string {
@@ -42,9 +53,31 @@ export function useHabits(now: () => Date = () => new Date(), initial: Habit[] =
     [now, update],
   );
 
+  const toggleDay = useCallback(
+    (id: string, day: DateKey) =>
+      update(id, (habit) => toggleCompletionOn(habit, day, toDateKey(now())).habit),
+    [now, update],
+  );
+
+  const editHabit = useCallback(
+    (id: string, input: HabitUpdateInput): AddResult => {
+      const target = habits.find((habit) => habit.id === id);
+      if (!target) {
+        return { ok: false, error: 'Alışkanlık bulunamadı.' };
+      }
+      const checked = updateHabitDetails(target, input);
+      if (!checked.ok) {
+        return checked;
+      }
+      setHabits((list) => list.map((habit) => (habit.id === id ? checked.habit : habit)));
+      return { ok: true };
+    },
+    [habits],
+  );
+
   const removeHabit = useCallback((id: string) => {
     setHabits((list) => list.filter((habit) => habit.id !== id));
   }, []);
 
-  return { habits, addHabit, markToday, undoToday, removeHabit };
+  return { habits, addHabit, markToday, undoToday, toggleDay, editHabit, removeHabit };
 }

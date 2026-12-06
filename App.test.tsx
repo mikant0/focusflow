@@ -8,17 +8,20 @@ jest.mock('./src/features/timer/notifications', () => ({
 }));
 
 describe('App', () => {
-  it('açılışta odak ekranını gösterir', async () => {
+  it('açılışta odak ekranını ve yalnızca aktif sekmenin etiketini gösterir', async () => {
     await render(<App />);
     expect(screen.getByText('Odak zamanlayıcı')).toBeTruthy();
+    expect(screen.getByText('Odak')).toBeTruthy();
+    expect(screen.queryByText('Görevler')).toBeNull();
   });
 
-  it('sekmeye basınca ilgili modül ekranına geçer', async () => {
+  it('kayan sekme çubuğundan basınca ilgili modül ekranına geçer', async () => {
     await render(<App />);
-    await fireEvent.press(screen.getByText('Görevler'));
+    await fireEvent.press(screen.getByLabelText('Görevler'));
     expect(await screen.findByLabelText('Yeni görev başlığı')).toBeTruthy();
+    expect(screen.queryByText('Odak')).toBeNull();
 
-    await fireEvent.press(screen.getByText('Özet'));
+    await fireEvent.press(screen.getByLabelText('Özet'));
     expect(screen.getByText('Haftalık Özet')).toBeTruthy();
   });
 });

@@ -18,20 +18,20 @@ describe('Uygulama arayüzü üzerinden bug testleri', () => {
   it('sekme değişimlerinde alışkanlık ve seri durumunu kaybetmez', async () => {
     await render(<App />);
 
-    await fireEvent.press(screen.getByText('Alışkanlık'));
+    await fireEvent.press(screen.getByLabelText('Alışkanlık'));
     await fireEvent.changeText(screen.getByLabelText('Alışkanlık adı'), 'Sabah koşusu');
     await fireEvent.press(screen.getByText('Ekle'));
     await fireEvent.press(screen.getByLabelText('Sabah koşusu bugün yapıldı'));
     expect(screen.getByText('Seri: 1 gün')).toBeTruthy();
 
     // Diğer sekmelere geçip geri dönülür
-    await fireEvent.press(screen.getByText('Odak'));
+    await fireEvent.press(screen.getByLabelText('Odak'));
     expect(screen.getByText('Odak zamanlayıcı')).toBeTruthy();
 
-    await fireEvent.press(screen.getByText('Görevler'));
+    await fireEvent.press(screen.getByLabelText('Görevler'));
     expect(await screen.findByLabelText('Yeni görev başlığı')).toBeTruthy();
 
-    await fireEvent.press(screen.getByText('Alışkanlık'));
+    await fireEvent.press(screen.getByLabelText('Alışkanlık'));
     expect(screen.getByText('Sabah koşusu')).toBeTruthy();
     expect(screen.getByText('Seri: 1 gün')).toBeTruthy();
   });
@@ -40,7 +40,7 @@ describe('Uygulama arayüzü üzerinden bug testleri', () => {
     await render(<App />);
 
     // Alışkanlık formu
-    await fireEvent.press(screen.getByText('Alışkanlık'));
+    await fireEvent.press(screen.getByLabelText('Alışkanlık'));
     await fireEvent.press(screen.getByText('Ekle'));
     expect(screen.getByText('Alışkanlık adı boş olamaz.')).toBeTruthy();
 
@@ -48,7 +48,7 @@ describe('Uygulama arayüzü üzerinden bug testleri', () => {
     expect(screen.queryByText('Alışkanlık adı boş olamaz.')).toBeNull();
 
     // Görevler formu (başlık + geçersiz tarih)
-    await fireEvent.press(screen.getByText('Görevler'));
+    await fireEvent.press(screen.getByLabelText('Görevler'));
     await screen.findByLabelText('Yeni görev başlığı');
     await fireEvent.press(screen.getByText('Ekle'));
     expect(screen.getByText('Başlık boş olamaz.')).toBeTruthy();
@@ -69,7 +69,7 @@ describe('Uygulama arayüzü üzerinden bug testleri', () => {
 
   it('Görevler ekranında durum ilerletme, düzenleme, silme ve geri alma akışı tutarlı çalışır', async () => {
     await render(<App />);
-    await fireEvent.press(screen.getByText('Görevler'));
+    await fireEvent.press(screen.getByLabelText('Görevler'));
     await screen.findByLabelText('Yeni görev başlığı');
 
     await fireEvent.changeText(screen.getByLabelText('Yeni görev başlığı'), 'Arayüz kontrolü');
@@ -92,7 +92,7 @@ describe('Uygulama arayüzü üzerinden bug testleri', () => {
 
   it('Hesap ekranında yazı yazılınca eski doğrulama hatası temizlenir', async () => {
     await render(<App />);
-    await fireEvent.press(screen.getByText('Hesap'));
+    await fireEvent.press(screen.getByLabelText('Ayarlar'));
 
     await fireEvent.press(screen.getByTestId('auth-submit-button'));
     expect(screen.getByText('E-posta adresi boş olamaz.')).toBeTruthy();
@@ -128,17 +128,26 @@ describe('Uygulama arayüzü üzerinden bug testleri', () => {
     await fireEvent.press(screen.getByText('İptal'));
   });
 
-  it('Odak ekranında geçersiz süre sonrası yeni süre girince hata temizlenir ve duraklat/devam çalışır', async () => {
+  it('Ayarlar üzerinden süre ayarlanınca Odak ekranına yansır ve açılır menüyle görev seçilip duraklat/devam çalışır', async () => {
     await render(<App />);
 
-    await fireEvent.changeText(screen.getByLabelText('Süre (dakika)'), '0');
-    await fireEvent.press(screen.getByText('Başlat'));
+    await fireEvent.press(screen.getByLabelText('Ayarlar'));
+    await fireEvent.changeText(screen.getByLabelText('Çalışma süresi (dakika)'), '0');
     expect(screen.getByText('Süre 1–120 dakika arasında olmalı.')).toBeTruthy();
 
-    await fireEvent.changeText(screen.getByLabelText('Süre (dakika)'), '15');
+    await fireEvent.changeText(screen.getByLabelText('Çalışma süresi (dakika)'), '15');
     expect(screen.queryByText('Süre 1–120 dakika arasında olmalı.')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Mola süresi 10 dk'));
+
+    await fireEvent.press(screen.getByLabelText('Odak'));
+    expect(screen.getByText('15:00')).toBeTruthy();
+    expect(screen.getByText('10:00')).toBeTruthy();
+
+    await fireEvent.press(screen.getByLabelText('Görev seçimi'));
+    await fireEvent.press(screen.getByText('Matematik konu tekrarı'));
 
     await fireEvent.press(screen.getByText('Başlat'));
+    expect(screen.getByText('Odak: Matematik konu tekrarı')).toBeTruthy();
     expect(screen.getByText('Duraklat')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Duraklat'));
@@ -176,5 +185,57 @@ describe('Uygulama arayüzü üzerinden bug testleri', () => {
 
     await fireEvent.press(screen.getByTestId('auth-cancel-delete-button'));
     expect(screen.queryByText('E-posta veya parola hatalı.')).toBeNull();
+  });
+
+  it('Ayarlar ekranından açık/koyu tema ve vurgu rengi arasında anlık geçiş yapılır', async () => {
+    await render(<App />);
+    await fireEvent.press(screen.getByLabelText('Ayarlar'));
+
+    const darkOption = screen.getByLabelText('Tema: Koyu');
+    const lightOption = screen.getByLabelText('Tema: Açık');
+    const systemOption = screen.getByLabelText('Tema: Sistem');
+
+    expect(systemOption.props.accessibilityState).toEqual({ checked: true });
+
+    await fireEvent.press(darkOption);
+    expect(screen.getByLabelText('Tema: Koyu').props.accessibilityState).toEqual({ checked: true });
+
+    await fireEvent.press(lightOption);
+    expect(screen.getByLabelText('Tema: Açık').props.accessibilityState).toEqual({ checked: true });
+
+    await fireEvent.press(screen.getByLabelText('Renk teması: Kehribar'));
+    expect(screen.getByLabelText('Renk teması: Kehribar').props.accessibilityState).toEqual({
+      checked: true,
+    });
+  });
+
+  it('Alışkanlık kartı etkileşimi, tema geçişi ve modal üzerinden düzenleme/silme akışını korur', async () => {
+    await render(<App />);
+    await fireEvent.press(screen.getByLabelText('Alışkanlık'));
+
+    await fireEvent.changeText(screen.getByLabelText('Alışkanlık adı'), 'Meditasyon');
+    await fireEvent.press(screen.getByText('Ekle'));
+    await fireEvent.press(screen.getByLabelText('Meditasyon kartı'));
+    expect(screen.getByText('1/1 Bugün Tamamlananlar')).toBeTruthy();
+
+    // Ayarlar'da koyu tema + Eflatun seçilip geri dönülünce durum korunmalı
+    await fireEvent.press(screen.getByLabelText('Ayarlar'));
+    await fireEvent.press(screen.getByLabelText('Tema: Koyu'));
+    await fireEvent.press(screen.getByLabelText('Renk teması: Eflatun'));
+    await fireEvent.press(screen.getByLabelText('Alışkanlık'));
+    expect(screen.getByText('1/1 Bugün Tamamlananlar')).toBeTruthy();
+
+    // Kalem düğmesinden düzenleme modalı açılıp ad/not güncellenebilmeli ve modaldan silinebilmeli
+    await fireEvent.press(screen.getByLabelText('Meditasyon düzenle'));
+    await fireEvent.changeText(screen.getByLabelText('Alışkanlık adını düzenle'), 'Derin Nefes');
+    await fireEvent.changeText(screen.getByLabelText('Alışkanlık notu'), 'Akşam 10 dk');
+    await fireEvent.press(screen.getByText('Kaydet'));
+
+    expect(screen.getByText('Derin Nefes')).toBeTruthy();
+    expect(screen.getByText('Akşam 10 dk')).toBeTruthy();
+
+    await fireEvent.press(screen.getByLabelText('Derin Nefes düzenle'));
+    await fireEvent.press(screen.getByLabelText('Derin Nefes modal sil'));
+    expect(screen.queryByText('Derin Nefes')).toBeNull();
   });
 });

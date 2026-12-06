@@ -20,7 +20,7 @@ import {
   type TimerState,
 } from './timerLogic';
 
-const TICK_MS = 250;
+const TICK_MS = 100;
 
 export type StartResult = { ok: true } | { ok: false; error: string };
 
@@ -117,6 +117,28 @@ export function useFocusTimer() {
     [planNotification, setState],
   );
 
+  const prepareBreak = useCallback(
+    (minutesInput: string | number): StartResult => {
+      const duration = validateDurationMinutes(minutesInput);
+      if (!duration.ok) {
+        return duration;
+      }
+      const current = Date.now();
+      const runningBreak = startTimer({
+        sessionId: createSessionId(current),
+        taskId: null,
+        mode: 'break',
+        minutes: duration.minutes,
+        now: current,
+      });
+      setNow(current);
+      setState(pauseTimer(runningBreak, current));
+      clearNotification();
+      return { ok: true };
+    },
+    [clearNotification, setState],
+  );
+
   const pause = useCallback(() => {
     const current = Date.now();
     setNow(current);
@@ -144,6 +166,7 @@ export function useFocusTimer() {
     remainingMs: getRemainingMs(state, now),
     sessions,
     start,
+    prepareBreak,
     pause,
     resume,
     cancel,

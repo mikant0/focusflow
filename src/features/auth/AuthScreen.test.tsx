@@ -134,6 +134,7 @@ describe('AuthScreen (FR-01)', () => {
     await fireEvent.press(screen.getByTestId('auth-submit-button'));
 
     expect(mocks.signIn).toHaveBeenCalledWith('enes@example.com', 'guclu1234');
+    expect(screen.getByText('Ayarlar')).toBeTruthy();
     expect(screen.getByText('enes@example.com')).toBeTruthy();
     expect(screen.getByText('E-posta doğrulandı')).toBeTruthy();
     expect(screen.queryByText('Doğrulama e-postasını tekrar gönder')).toBeNull();
@@ -171,5 +172,18 @@ describe('AuthScreen (FR-01)', () => {
 
     expect(mocks.deleteAccount).toHaveBeenCalledWith('guclu1234');
     expect(screen.getByText('Hesabınız ve tüm verileriniz kalıcı olarak silindi.')).toBeTruthy();
+  });
+
+  it('Ayarlar ekranında çalışma ve mola süresi hazır çipleri ve doğrulama çalışır', async () => {
+    const { gateway } = createMockGateway();
+    await render(<AuthScreen gateway={gateway} />);
+
+    await fireEvent.press(screen.getByLabelText('Çalışma süresi 50 dk'));
+    expect(screen.getByLabelText('Çalışma süresi (dakika)').props.value).toBe('50');
+
+    await fireEvent.changeText(screen.getByLabelText('Mola süresi (dakika)'), '121');
+    expect(screen.getByText('Süre 1–120 dakika arasında olmalı.')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Mola süresi 10 dk'));
+    expect(screen.queryByText('Süre 1–120 dakika arasında olmalı.')).toBeNull();
   });
 });

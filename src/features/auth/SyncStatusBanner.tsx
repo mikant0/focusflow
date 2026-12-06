@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, pressScaleStyle, radii, spacing } from '../../shared/theme';
+import { useAppTheme } from '../../shared/ThemeProvider';
+import { pressScaleStyle, radii, spacing, type ThemeColors } from '../../shared/theme';
 import { formatSyncStatusLabel, type SyncSnapshot, type SyncState } from './syncLogic';
 
 type Props = {
@@ -8,19 +10,23 @@ type Props = {
   onRetry?: () => void;
 };
 
-const STATE_STYLE_MAP: Record<SyncState, { bg: string; text: string }> = {
-  synced: { bg: colors.tertiaryContainer, text: colors.onTertiaryContainer },
-  syncing: { bg: colors.infoContainer, text: colors.onInfoContainer },
-  pending: { bg: colors.warningContainer, text: colors.onWarningContainer },
-  offline: { bg: colors.surfaceContainer, text: colors.muted },
-  error: { bg: colors.errorContainer, text: colors.onErrorContainer },
-};
+function getStateColors(colors: ThemeColors): Record<SyncState, { bg: string; text: string }> {
+  return {
+    synced: { bg: colors.tertiaryContainer, text: colors.onTertiaryContainer },
+    syncing: { bg: colors.infoContainer, text: colors.onInfoContainer },
+    pending: { bg: colors.warningContainer, text: colors.onWarningContainer },
+    offline: { bg: colors.surfaceContainer, text: colors.muted },
+    error: { bg: colors.errorContainer, text: colors.onErrorContainer },
+  };
+}
 
 /**
  * Kullanıcıya eşitleme ve çevrimdışı kuyruk durumunu M3 Expressive banner ile gösterir (FR-06).
  */
 export function SyncStatusBanner({ snapshot, onRetry }: Props) {
-  const palette = STATE_STYLE_MAP[snapshot.state];
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const palette = getStateColors(colors)[snapshot.state];
   const label = formatSyncStatusLabel(snapshot);
   const canRetry = Boolean(onRetry) && snapshot.pendingCount > 0 && snapshot.state !== 'syncing';
 
@@ -49,39 +55,41 @@ export function SyncStatusBanner({ snapshot, onRetry }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    borderRadius: radii.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  textWrap: {
-    flex: 1,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  errorDetail: {
-    fontSize: 12,
-    color: colors.onErrorContainer,
-    marginTop: 2,
-  },
-  retryButton: {
-    borderWidth: 1,
-    borderColor: colors.primary,
-    borderRadius: radii.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 1,
-    backgroundColor: colors.surfaceCard,
-  },
-  retryText: {
-    color: colors.primary,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    container: {
+      borderRadius: radii.md,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    textWrap: {
+      flex: 1,
+    },
+    label: {
+      fontSize: 13,
+      fontWeight: '700',
+    },
+    errorDetail: {
+      fontSize: 12,
+      color: colors.onErrorContainer,
+      marginTop: 2,
+    },
+    retryButton: {
+      borderWidth: 1,
+      borderColor: colors.primary,
+      borderRadius: radii.pill,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.xs + 1,
+      backgroundColor: colors.surfaceCard,
+    },
+    retryText: {
+      color: colors.primary,
+      fontSize: 12,
+      fontWeight: '800',
+    },
+  });
+}

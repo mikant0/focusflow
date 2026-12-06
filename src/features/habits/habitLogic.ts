@@ -13,15 +13,27 @@
 /** Yerel takvim günü, `YYYY-MM-DD` biçiminde (örn. `2026-12-03`). */
 export type DateKey = string;
 
+export type HabitAccent = 'teal' | 'sky' | 'emerald' | 'amber' | 'violet';
+
 export type Habit = {
   id: string;
   name: string;
   /** İşaretlenen günler; tekrarsız ve artan sırada tutulur. */
   completions: DateKey[];
+  /** İsteğe bağlı kısa açıklama veya hatırlatma notu. */
+  note?: string;
+  /** Haftalık hedef gün sayısı (1–7, varsayılan 7). */
+  weeklyTarget?: number;
+  /** Tamamlandığında kart vurgusunda kullanılacak renk teması. */
+  accent?: HabitAccent;
 };
 
 export const HABIT_NAME_MIN = 1;
 export const HABIT_NAME_MAX = 50;
+export const HABIT_NOTE_MAX = 120;
+export const MIN_WEEKLY_TARGET = 1;
+export const MAX_WEEKLY_TARGET = 7;
+export const DEFAULT_WEEKLY_TARGET = 7;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DATE_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -97,6 +109,17 @@ export function unmarkToday(habit: Habit, now: Date): MarkResult {
   return { habit: { ...habit, completions }, changed: true };
 }
 
+/** Belirli bir takvim gününde (bugün veya öncesi) işareti açıp kapatır; gelecek tarihleri yoksayar. */
+export function toggleCompletionOn(habit: Habit, day: DateKey, today: DateKey): MarkResult {
+  if (daysBetween(today, day) > 0) {
+    return { habit, changed: false };
+  }
+  const completions = isDoneOn(habit, day)
+    ? habit.completions.filter((item) => item !== day)
+    : [...habit.completions, day].sort((a, b) => a.localeCompare(b));
+  return { habit: { ...habit, completions }, changed: true };
+}
+
 /**
  * Güncel seri: bugünden (ya da bugün henüz işaretlenmediyse dünden) geriye doğru
  * kesintisiz işaretlenmiş gün sayısı.
@@ -131,6 +154,114 @@ export function longestStreak(habit: Habit): number {
     previous = day;
   }
   return best;
+}
+
+export type HabitUpdateInput = {
+  name: string;
+  note?: string;
+  weeklyTarget?: number;
+  accent?: HabitAccent;
+};
+
+export type HabitUpdateResult = { ok: true; habit: Habit } | { ok: false; error: string };
+
+/** Haftalık hedef gün sayısını 1–7 aralığına normalize eder. */
+export function normalizeWeeklyTarget(target?: number): number {
+  if (typeof target !== 'number' || !Number.isFinite(target)) {
+    return DEFAULT_WEEKLY_TARGET;
+  }
+  const rounded = Math.round(target);
+  return Math.min(MAX_WEEKLY_TARGET, Math.max(MIN_WEEKLY_TARGET, rounded));
+}
+
+/** Alışkanlık adını, notunu, haftalık hedefini ve vurgu rengini doğrulayarak günceller. */
+export function updateHabitDetails(habit: Habit, input: HabitUpdateInput): HabitUpdateResult {
+  const nameCheck = validateHabitName(input.name);
+  if (!nameCheck.ok) {
+    return nameCheck;
+  }
+  const trimmedNote = input.note?.trim().slice(0, HABIT_NOTE_MAX);
+  const weeklyTarget = normalizeWeeklyTarget(input.weeklyTarget);
+  const nextHabit: Habit = {
+    id: habit.id,
+    name: nameCheck.value,
+    completions: habit.completions,
+    ...(trimmedNote ? { note: trimmedNote } : {}),
+    ...(weeklyTarget !== DEFAULT_WEEKLY_TARGET ? { weeklyTarget } : {}),
+    ...(input.accent && input.accent !== 'teal' ? { accent: input.accent } : {}),
+  };
+  return { ok: true, habit: nextHabit };
+}
+
+export type DaySlot = {
+  key: DateKey;
+  weekday: string;
+  dayNumber: number;
+  isToday: boolean;
+  isFuture: boolean;
+};
+
+export type WeekPage = {
+  id: DateKey;
+  label: string;
+  isCurrentWeek: boolean;
+  days: DaySlot[];
+};
+
+const WEEKDAY_MONDAY_FIRST = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'] as const;
+const MONTH_SHORT = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'] as const;
+
+function formatWeekRangeLabel(start: Date, end: Date): string {
+  const startMonth = MONTH_SHORT[start.getMonth()];
+  const endMonth = MONTH_SHORT[end.getMonth()];
+  if (startMonth === endMonth) {
+    return `${start.getDate()} – ${end.getDate()} ${endMonth}`;
+  }
+  return `${start.getDate()} ${startMonth} – ${end.getDate()} ${endMonth}`;
+}
+
+/**
+ * Pazartesi başlangıçlı takvim haftaları üretir (en eski -> bu hafta sırasıyla).
+ * Bugünden sonraki günler `isFuture: true` olarak işaretlenir.
+ */
+export function buildCalendarWeeks(anchor: Date, weekCount = 6): WeekPage[] {
+  const todayKey = toDateKey(anchor);
+  const dayOfWeek = anchor.getDay();
+  const offsetFromMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+  const currentMonday = new Date(
+    anchor.getFullYear(),
+    anchor.getMonth(),
+    anchor.getDate() - offsetFromMonday,
+  );
+
+  const pages: WeekPage[] = [];
+  for (let w = weekCount - 1; w >= 0; w -= 1) {
+    const monday = new Date(
+      currentMonday.getFullYear(),
+      currentMonday.getMonth(),
+      currentMonday.getDate() - w * 7,
+    );
+    const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+    const days: DaySlot[] = [];
+    for (let d = 0; d < 7; d += 1) {
+      const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + d);
+      const key = toDateKey(date);
+      days.push({
+        key,
+        weekday: WEEKDAY_MONDAY_FIRST[d],
+        dayNumber: date.getDate(),
+        isToday: key === todayKey,
+        isFuture: daysBetween(todayKey, key) > 0,
+      });
+    }
+    pages.push({
+      id: toDateKey(monday),
+      label: formatWeekRangeLabel(monday, sunday),
+      isCurrentWeek: w === 0,
+      days,
+    });
+  }
+  return pages;
 }
 
 function fromDayNumber(dayNumber: number): DateKey {
