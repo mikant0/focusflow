@@ -1,6 +1,10 @@
 module.exports = {
   testEnvironment: 'node',
-  testMatch: ['<rootDir>/src/shared/firestore.rules.test.ts'],
+  maxWorkers: 1,
+  testMatch: [
+    '<rootDir>/src/shared/firestore.rules.test.ts',
+    '<rootDir>/src/**/*.emulator.test.ts',
+  ],
   transform: {
     '^.+\\.[jt]sx?$': [
       'babel-jest',
