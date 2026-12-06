@@ -23,13 +23,21 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
       - run: npm ci
+      - name: Firebase CLI kurulumu
+        run: npm install -g firebase-tools
       - name: ESLint (hata 0 olmalı)
         run: npm run lint -- --max-warnings 0
       - name: TypeScript
         run: npm run typecheck
       - name: Jest (kapsam raporuyla)
         run: npm run test:coverage -- --ci
+      - name: Firestore kuralları testi (T08 - Emulator)
+        run: npm run test:rules
       - name: Kapsam raporunu sakla
         if: always()
         uses: actions/upload-artifact@v4
