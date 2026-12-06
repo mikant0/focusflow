@@ -22,6 +22,28 @@ export {
   type SyncTargetCollection,
 } from './syncLogic';
 export {
+  type CollectionDiff,
+  diffById,
+  fromFirestoreHabit,
+  fromFirestoreSession,
+  fromFirestoreTask,
+  mergeSyncedCollection,
+  toFirestoreHabitPayload,
+  toFirestoreSessionPayload,
+  toFirestoreTaskPayload,
+} from './syncDataLogic';
+export {
+  SyncProvider,
+  type SyncContextValue,
+  type SyncProviderProps,
+  useOptionalSync,
+} from './SyncProvider';
+export {
+  createFirestoreCollectionSubscriber,
+  type SyncCollectionSubscriber,
+  type UserCollectionsHandlers,
+} from './syncRealtime';
+export {
   createFirestoreSyncTransport,
   createMemorySyncStorage,
   createSyncEngine,

@@ -12,6 +12,9 @@ import {
 import { colors, spacing } from '../../shared/theme';
 import { type AuthMode, type AuthUser, PASSWORD_MIN_LENGTH } from './authLogic';
 import { type AuthGateway } from './authService';
+import { type SyncSnapshot } from './syncLogic';
+import { useOptionalSync } from './SyncProvider';
+import { SyncStatusBanner } from './SyncStatusBanner';
 import { useAuth } from './useAuth';
 
 type Props = {
@@ -114,6 +117,8 @@ type SignedInViewProps = {
   submitting: boolean;
   error: string | null;
   notice: string | null;
+  syncSnapshot: SyncSnapshot | null;
+  onRetrySync: () => void;
   onResendVerification: () => void;
   onSignOut: () => void;
   onDeleteAccount: (password?: string) => void;
@@ -124,6 +129,8 @@ function SignedInView({
   submitting,
   error,
   notice,
+  syncSnapshot,
+  onRetrySync,
   onResendVerification,
   onSignOut,
   onDeleteAccount,
@@ -131,6 +138,7 @@ function SignedInView({
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>Hesap</Text>
+      {syncSnapshot ? <SyncStatusBanner snapshot={syncSnapshot} onRetry={onRetrySync} /> : null}
       <View style={styles.card}>
         <Text style={styles.label}>Oturum açık</Text>
         <Text style={styles.emailValue}>{user.email ?? 'E-posta tanımlı değil'}</Text>
@@ -294,6 +302,7 @@ function AuthFormView({
 
 /** FR-01 Hesap ekranı: kayıt, giriş, çıkış ve şifre sıfırlama. */
 export function AuthScreen({ gateway }: Props) {
+  const sync = useOptionalSync();
   const {
     user,
     loading,
@@ -329,6 +338,10 @@ export function AuthScreen({ gateway }: Props) {
         submitting={submitting}
         error={error}
         notice={notice}
+        syncSnapshot={sync?.snapshot ?? null}
+        onRetrySync={() => {
+          void sync?.retrySync();
+        }}
         onResendVerification={() => {
           void resendVerification();
         }}
@@ -336,7 +349,12 @@ export function AuthScreen({ gateway }: Props) {
           void signOut();
         }}
         onDeleteAccount={(currentPassword) => {
-          void deleteAccount(currentPassword);
+          void (async () => {
+            const result = await deleteAccount(currentPassword);
+            if (result.ok) {
+              await sync?.clearLocalSync();
+            }
+          })();
         }}
       />
     );
