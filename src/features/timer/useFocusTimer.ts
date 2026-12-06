@@ -1,0 +1,152 @@
+/**
+ * Zamanlayıcı mantığını ekrana bağlayan hook. Hesaplamalar timerLogic.ts ve sessions.ts'te;
+ * burada yalnızca durum, saat güncellemesi, arka plandan dönüş ve bildirim yan etkileri var.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+
+import { cancelTimerEnd, scheduleTimerEnd } from './notifications';
+import { addSession, createSessionId, toCompletedSession, type FocusSession } from './sessions';
+import {
+  IDLE,
+  cancelTimer,
+  getRemainingMs,
+  pauseTimer,
+  resumeTimer,
+  startTimer,
+  tickTimer,
+  validateDurationMinutes,
+  type TimerMode,
+  type TimerState,
+} from './timerLogic';
+
+const TICK_MS = 250;
+
+export type StartResult = { ok: true } | { ok: false; error: string };
+
+type Model = { timer: TimerState; sessions: FocusSession[] };
+
+const INITIAL_MODEL: Model = { timer: IDLE, sessions: [] };
+
+/**
+ * Zamanlayıcı durumunu günceller; oturum bittiyse onu aynı anda göreve bağlı olarak kaydeder.
+ * addSession aynı ID'yi ikinci kez eklemediği için tekrar çağrılması güvenlidir (FR-04).
+ */
+function applyTimer(model: Model, timer: TimerState): Model {
+  if (timer === model.timer) {
+    return model;
+  }
+  const session = toCompletedSession(timer);
+  return { timer, sessions: session ? addSession(model.sessions, session) : model.sessions };
+}
+
+export type FocusTimer = ReturnType<typeof useFocusTimer>;
+
+export function useFocusTimer() {
+  const [model, setModel] = useState<Model>(INITIAL_MODEL);
+  const [now, setNow] = useState(() => Date.now());
+  const { timer: state, sessions } = model;
+  const setState = useCallback((next: TimerState | ((previous: TimerState) => TimerState)) => {
+    setModel((previous) => applyTimer(previous, typeof next === 'function' ? next(previous.timer) : next));
+  }, []);
+  const pendingNotification = useRef<Promise<string | null> | null>(null);
+
+  const refresh = useCallback(() => {
+    const current = Date.now();
+    setNow(current);
+    setState((previous) => tickTimer(previous, current));
+  }, [setState]);
+
+  const clearNotification = useCallback(() => {
+    const pending = pendingNotification.current;
+    pendingNotification.current = null;
+    void pending?.then(cancelTimerEnd);
+  }, []);
+
+  const planNotification = useCallback(
+    (next: TimerState) => {
+      clearNotification();
+      if (next.status === 'running') {
+        pendingNotification.current = scheduleTimerEnd(next.endsAt, next.mode);
+      }
+    },
+    [clearNotification],
+  );
+
+  // Çalışırken ekranı düzenli güncelle.
+  useEffect(() => {
+    if (state.status !== 'running') {
+      return undefined;
+    }
+    const handle = setInterval(refresh, TICK_MS);
+    return () => clearInterval(handle);
+  }, [state.status, refresh]);
+
+  // Arka plandan dönünce süreyi hemen bitiş zamanına göre yeniden hesapla.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next === 'active') {
+        refresh();
+      }
+    });
+    return () => subscription.remove();
+  }, [refresh]);
+
+  const start = useCallback(
+    (mode: TimerMode, taskId: string | null, minutesInput: string | number): StartResult => {
+      const duration = validateDurationMinutes(minutesInput);
+      if (!duration.ok) {
+        return duration;
+      }
+      if (mode === 'focus' && !taskId) {
+        return { ok: false, error: 'Önce bir görev seç.' };
+      }
+      const current = Date.now();
+      const next = startTimer({
+        sessionId: createSessionId(current),
+        taskId,
+        mode,
+        minutes: duration.minutes,
+        now: current,
+      });
+      setNow(current);
+      setState(next);
+      planNotification(next);
+      return { ok: true };
+    },
+    [planNotification, setState],
+  );
+
+  const pause = useCallback(() => {
+    const current = Date.now();
+    setNow(current);
+    setState(pauseTimer(state, current));
+    clearNotification();
+  }, [state, setState, clearNotification]);
+
+  const resume = useCallback(() => {
+    const current = Date.now();
+    const next = resumeTimer(state, current);
+    setNow(current);
+    setState(next);
+    planNotification(next);
+  }, [state, setState, planNotification]);
+
+  const cancel = useCallback(() => {
+    setState(cancelTimer());
+    clearNotification();
+  }, [setState, clearNotification]);
+
+  const reset = useCallback(() => setState(IDLE), [setState]);
+
+  return {
+    state,
+    remainingMs: getRemainingMs(state, now),
+    sessions,
+    start,
+    pause,
+    resume,
+    cancel,
+    reset,
+  };
+}
