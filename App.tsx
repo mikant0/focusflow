@@ -6,7 +6,7 @@ import { AuthScreen } from './src/features/auth';
 import { HabitsScreen } from './src/features/habits';
 import { StatsScreen } from './src/features/stats';
 import { TasksScreen } from './src/features/tasks';
-import { TimerScreen } from './src/features/timer';
+import { FocusTimerProvider, TimerScreen } from './src/features/timer';
 import { colors, spacing } from './src/shared/theme';
 
 // Geçici sekme çubuğu: navigasyon kütüphanesi kararı (docs/adr) verilince değiştirilecek.
@@ -20,7 +20,16 @@ const tabs = [
 
 type TabKey = (typeof tabs)[number]['key'];
 
+// Zamanlayıcı sekme değişince sıfırlanmasın diye durumu ekranların dışında tutulur (FR-03).
 export default function App() {
+  return (
+    <FocusTimerProvider>
+      <AppTabs />
+    </FocusTimerProvider>
+  );
+}
+
+function AppTabs() {
   const [active, setActive] = useState<TabKey>('timer');
   const ActiveScreen = tabs.find((tab) => tab.key === active)?.Screen ?? TimerScreen;
 
