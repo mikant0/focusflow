@@ -1,38 +1,38 @@
 import type { TextStyle, ViewStyle } from 'react-native';
 
 /**
- * Material 3 Expressive renk paleti (FocusFlow sıcak toprak / terracotta tonları).
+ * Material 3 Expressive Pastel renk paleti (lavanta, şeftali ve adaçayı tonları).
  * Eski alan adları (`background`, `surface`, `text`, `muted`, `primary`, `border`)
  * mevcut bileşen ve testlerle uyumluluk için korunur.
  */
 export const colors = {
-  background: '#FDFBF7',
-  surface: '#F6F0E8',
-  surfaceContainer: '#EFE7DC',
-  surfaceContainerHigh: '#E7DDD0',
+  background: '#FAF7FD',
+  surface: '#F2ECF9',
+  surfaceContainer: '#E8DFF4',
+  surfaceContainerHigh: '#DED2EE',
   surfaceCard: '#FFFFFF',
-  text: '#1E1A17',
-  muted: '#61574F',
-  primary: '#E8590C',
+  text: '#231E2E',
+  muted: '#675F78',
+  primary: '#7E6BC4',
   onPrimary: '#FFFFFF',
-  primaryContainer: '#FFE0CE',
-  onPrimaryContainer: '#5A1B00',
-  secondaryContainer: '#F3E1D3',
-  onSecondaryContainer: '#2B1D13',
-  tertiary: '#266B4F',
-  tertiaryContainer: '#CCF2DD',
-  onTertiaryContainer: '#093825',
-  error: '#BA1A1A',
-  errorContainer: '#FFDAD6',
-  onErrorContainer: '#410002',
-  warningContainer: '#FEF0C7',
-  onWarningContainer: '#7A4500',
+  primaryContainer: '#EAE2FF',
+  onPrimaryContainer: '#332366',
+  secondaryContainer: '#FCE2D8',
+  onSecondaryContainer: '#592A1C',
+  tertiary: '#4E947A',
+  tertiaryContainer: '#D5F4E6',
+  onTertiaryContainer: '#144432',
+  error: '#C4575F',
+  errorContainer: '#FFE1E3',
+  onErrorContainer: '#5C1920',
+  warningContainer: '#FFF0CA',
+  onWarningContainer: '#664700',
   infoContainer: '#DCEBFF',
-  onInfoContainer: '#0B3B75',
-  inverseSurface: '#332E2A',
-  inverseOnSurface: '#FAF3EB',
-  inversePrimary: '#FFB592',
-  border: '#DFD4C8',
+  onInfoContainer: '#193E6E',
+  inverseSurface: '#342E42',
+  inverseOnSurface: '#F6F2FB',
+  inversePrimary: '#CCC0FF',
+  border: '#E2D9EE',
 } as const;
 
 export const spacing = {
@@ -83,14 +83,14 @@ export const typography: Record<'display' | 'headline' | 'title' | 'label' | 'bo
 
 export const elevation: Record<'card' | 'floating', ViewStyle> = {
   card: {
-    shadowColor: '#2B1D13',
+    shadowColor: '#332366',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 8,
     elevation: 2,
   },
   floating: {
-    shadowColor: '#2B1D13',
+    shadowColor: '#332366',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.12,
     shadowRadius: 14,

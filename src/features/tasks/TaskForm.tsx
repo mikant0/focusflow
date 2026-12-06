@@ -84,7 +84,10 @@ export function TaskForm({ mode, initial = EMPTY, onSubmit, onCancel }: Props) {
           placeholder={labels.placeholder}
           placeholderTextColor={colors.muted}
           value={title}
-          onChangeText={setTitle}
+          onChangeText={(text) => {
+            setTitle(text);
+            if (error) setError(null);
+          }}
           onSubmitEditing={submit}
           maxLength={TITLE_MAX_LENGTH + 20}
           autoFocus={mode === 'edit'}
@@ -114,7 +117,10 @@ export function TaskForm({ mode, initial = EMPTY, onSubmit, onCancel }: Props) {
           placeholder="Kategori (isteğe bağlı)"
           placeholderTextColor={colors.muted}
           value={category}
-          onChangeText={setCategory}
+          onChangeText={(text) => {
+            setCategory(text);
+            if (error) setError(null);
+          }}
           maxLength={CATEGORY_MAX_LENGTH + 10}
           style={[styles.input, styles.grow, styles.small]}
         />
@@ -123,7 +129,10 @@ export function TaskForm({ mode, initial = EMPTY, onSubmit, onCancel }: Props) {
           placeholder="Tarih GG.AA.YYYY"
           placeholderTextColor={colors.muted}
           value={dueDate}
-          onChangeText={setDueDate}
+          onChangeText={(text) => {
+            setDueDate(text);
+            if (error) setError(null);
+          }}
           keyboardType="numbers-and-punctuation"
           maxLength={10}
           style={[styles.input, styles.dateInput, styles.small]}

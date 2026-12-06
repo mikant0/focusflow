@@ -3,6 +3,7 @@ import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 
 import { colors, elevation, pressScaleStyle, radii, spacing, typography } from '../../shared/theme';
 import { currentStreak, type Habit, HABIT_NAME_MAX, isDoneOn, toDateKey } from './habitLogic';
+import { useOptionalHabitsContext } from './HabitsProvider';
 import { useHabits } from './useHabits';
 
 type Props = {
@@ -13,8 +14,12 @@ type Props = {
 
 const defaultNow = () => new Date();
 
-export function HabitsScreen({ now = defaultNow, initialHabits }: Props) {
-  const { habits, addHabit, markToday, undoToday, removeHabit } = useHabits(now, initialHabits);
+export function HabitsScreen({ now, initialHabits }: Props) {
+  const shared = useOptionalHabitsContext();
+  const local = useHabits(now ?? defaultNow, initialHabits);
+  const useLocal = Boolean(now || initialHabits || !shared);
+  const { habits, addHabit, markToday, undoToday, removeHabit } = useLocal ? local : shared!;
+
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -28,7 +33,7 @@ export function HabitsScreen({ now = defaultNow, initialHabits }: Props) {
     }
   };
 
-  const today = toDateKey(now());
+  const today = toDateKey((now ?? defaultNow)());
 
   return (
     <View style={styles.container}>
@@ -41,7 +46,10 @@ export function HabitsScreen({ now = defaultNow, initialHabits }: Props) {
             placeholder="Örn. 2 litre su iç"
             placeholderTextColor={colors.muted}
             value={name}
-            onChangeText={setName}
+            onChangeText={(text) => {
+              setName(text);
+              if (error) setError(null);
+            }}
             maxLength={HABIT_NAME_MAX}
             onSubmitEditing={handleAdd}
             style={styles.input}
@@ -68,11 +76,13 @@ export function HabitsScreen({ now = defaultNow, initialHabits }: Props) {
         }
         renderItem={({ item }) => {
           const done = isDoneOn(item, today);
-          const streak = currentStreak(item, now());
+          const streak = currentStreak(item, (now ?? defaultNow)());
           return (
             <View style={[styles.row, done && styles.rowDone]}>
               <View style={styles.info}>
-                <Text style={styles.name}>{item.name}</Text>
+                <Text numberOfLines={2} style={styles.name}>
+                  {item.name}
+                </Text>
                 <View style={[styles.streakPill, streak > 0 && styles.streakPillActive]}>
                   <Text style={[styles.streak, streak > 0 && styles.streakActive]}>
                     Seri: {streak} gün
@@ -164,7 +174,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderColor: colors.primaryContainer,
   },
-  info: { flex: 1, alignItems: 'flex-start', gap: spacing.xs },
+  info: { flex: 1, flexShrink: 1, alignItems: 'flex-start', gap: spacing.xs },
   name: { fontSize: 16, fontWeight: '700', color: colors.text },
   streakPill: {
     backgroundColor: colors.surfaceContainer,

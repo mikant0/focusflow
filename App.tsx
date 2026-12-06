@@ -1,9 +1,9 @@
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
 
 import { AuthScreen } from './src/features/auth';
-import { HabitsScreen } from './src/features/habits';
+import { HabitsProvider, HabitsScreen } from './src/features/habits';
 import { StatsScreen } from './src/features/stats';
 import { TasksScreen } from './src/features/tasks';
 import { FocusTimerProvider, TimerScreen } from './src/features/timer';
@@ -20,11 +20,16 @@ const tabs = [
 
 type TabKey = (typeof tabs)[number]['key'];
 
-// Zamanlayıcı sekme değişince sıfırlanmasın diye durumu ekranların dışında tutulur (FR-03).
+const TOP_INSET =
+  Platform.OS === 'android' ? (RNStatusBar.currentHeight ?? spacing.lg) + spacing.xs : spacing.xl;
+
+// Zamanlayıcı ve alışkanlıklar sekme değişince sıfırlanmasın diye durumları ekranların dışında tutulur.
 export default function App() {
   return (
     <FocusTimerProvider>
-      <AppTabs />
+      <HabitsProvider>
+        <AppTabs />
+      </HabitsProvider>
     </FocusTimerProvider>
   );
 }
@@ -69,7 +74,7 @@ const styles = StyleSheet.create({
   },
   screen: {
     flex: 1,
-    paddingTop: spacing.xl,
+    paddingTop: TOP_INSET,
   },
   tabBar: {
     flexDirection: 'row',

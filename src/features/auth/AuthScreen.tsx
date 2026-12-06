@@ -47,9 +47,14 @@ function FeedbackBanner({ error, notice }: FeedbackProps) {
 type DeleteSectionProps = {
   submitting: boolean;
   onDeleteAccount: (password?: string) => void;
+  onClearFeedback: () => void;
 };
 
-function DeleteAccountSection({ submitting, onDeleteAccount }: DeleteSectionProps) {
+function DeleteAccountSection({
+  submitting,
+  onDeleteAccount,
+  onClearFeedback,
+}: DeleteSectionProps) {
   const [confirming, setConfirming] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState('');
 
@@ -80,7 +85,10 @@ function DeleteAccountSection({ submitting, onDeleteAccount }: DeleteSectionProp
         placeholderTextColor={colors.muted}
         secureTextEntry
         value={confirmPassword}
-        onChangeText={setConfirmPassword}
+        onChangeText={(value) => {
+          setConfirmPassword(value);
+          onClearFeedback();
+        }}
         style={styles.input}
       />
       <View style={styles.dangerActions}>
@@ -91,6 +99,7 @@ function DeleteAccountSection({ submitting, onDeleteAccount }: DeleteSectionProp
           onPress={() => {
             setConfirming(false);
             setConfirmPassword('');
+            onClearFeedback();
           }}
           style={({ pressed }) => [styles.cancelButton, pressScaleStyle(pressed)]}
         >
@@ -122,6 +131,7 @@ type SignedInViewProps = {
   onResendVerification: () => void;
   onSignOut: () => void;
   onDeleteAccount: (password?: string) => void;
+  onClearFeedback: () => void;
 };
 
 function SignedInView({
@@ -132,6 +142,7 @@ function SignedInView({
   onResendVerification,
   onSignOut,
   onDeleteAccount,
+  onClearFeedback,
 }: SignedInViewProps) {
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
@@ -164,7 +175,11 @@ function SignedInView({
           <Text style={styles.primaryButtonText}>Çıkış Yap</Text>
         </Pressable>
 
-        <DeleteAccountSection submitting={submitting} onDeleteAccount={onDeleteAccount} />
+        <DeleteAccountSection
+          submitting={submitting}
+          onDeleteAccount={onDeleteAccount}
+          onClearFeedback={onClearFeedback}
+        />
       </View>
       <FeedbackBanner error={error} notice={notice} />
     </ScrollView>
@@ -349,6 +364,7 @@ export function AuthScreen({ gateway }: Props) {
         onDeleteAccount={(currentPassword) => {
           void deleteAccount(currentPassword);
         }}
+        onClearFeedback={clearFeedback}
       />
     );
   }
@@ -378,8 +394,14 @@ export function AuthScreen({ gateway }: Props) {
       submitting={submitting}
       error={error}
       notice={notice}
-      onChangeEmail={setEmail}
-      onChangePassword={setPassword}
+      onChangeEmail={(value) => {
+        setEmail(value);
+        if (error || notice) clearFeedback();
+      }}
+      onChangePassword={(value) => {
+        setPassword(value);
+        if (error || notice) clearFeedback();
+      }}
       onSwitchMode={switchMode}
       onSubmit={() => {
         void handleSubmit();

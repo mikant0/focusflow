@@ -113,7 +113,13 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     ...elevation.floating,
   },
-  undoText: { color: colors.inverseOnSurface, fontSize: 14, fontWeight: '500' },
+  undoText: {
+    flex: 1,
+    marginRight: spacing.sm,
+    color: colors.inverseOnSurface,
+    fontSize: 14,
+    fontWeight: '500',
+  },
   undoButton: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   undoButtonText: { color: colors.inversePrimary, fontWeight: '800', fontSize: 14 },
 });

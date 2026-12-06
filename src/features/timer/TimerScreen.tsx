@@ -15,6 +15,15 @@ type Props = {
   tasks?: readonly Task[];
 };
 
+function resolveSelectedTaskId(
+  openTasks: readonly Task[],
+  selectedTaskId: string | null
+): string | null {
+  return openTasks.some((task) => task.id === selectedTaskId)
+    ? selectedTaskId
+    : (openTasks[0]?.id ?? null);
+}
+
 export function TimerScreen({ tasks = SAMPLE_TASKS }: Props) {
   const timer = useFocusTimerContext();
   const openTasks = tasks.filter((task) => !task.done);
@@ -23,11 +32,12 @@ export function TimerScreen({ tasks = SAMPLE_TASKS }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   const { state } = timer;
-  const activeTaskId = state.status === 'idle' ? selectedTaskId : state.taskId;
+  const effectiveSelectedTaskId = resolveSelectedTaskId(openTasks, selectedTaskId);
+  const activeTaskId = state.status === 'idle' ? effectiveSelectedTaskId : state.taskId;
   const activeTask = tasks.find((task) => task.id === activeTaskId);
 
   const startFocus = () => {
-    const result = timer.start('focus', selectedTaskId, minutesText);
+    const result = timer.start('focus', effectiveSelectedTaskId, minutesText);
     setError(result.ok ? null : result.error);
   };
 
@@ -42,7 +52,7 @@ export function TimerScreen({ tasks = SAMPLE_TASKS }: Props) {
       {state.status === 'idle' ? (
         <IdlePanel
           tasks={openTasks}
-          selectedTaskId={selectedTaskId}
+          selectedTaskId={effectiveSelectedTaskId}
           onSelectTask={setSelectedTaskId}
           minutesText={minutesText}
           onChangeMinutes={(text) => {

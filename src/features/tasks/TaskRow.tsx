@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   rowDone: {
     backgroundColor: colors.surface,
   },
-  body: { flex: 1 },
+  body: { flex: 1, flexShrink: 1 },
   checkbox: {
     width: 24,
     height: 24,
