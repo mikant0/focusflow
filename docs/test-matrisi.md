@@ -16,7 +16,7 @@ Durum: ✅ main'de ve CI'da yeşil · 🟡 PR'da (inceleme bekliyor) · ⏳ hen�
 | T01 | Süre sınır değerleri: 0 · 1 · 120 · 121 dk | FR-03 | Birim | Sınır değer | İlker | `src/features/timer/timerLogic.test.ts` | 🟡 #22 |
 | T02 | Zamanlayıcı durum geçişleri; arka plandan dönüşte kalan süre | FR-03 | Birim | Durum geçişi | İlker | `src/features/timer/timerLogic.test.ts` | 🟡 #22 |
 | T03 | Gün sınırı ve seri: aynı gün çift işaret, atlanan gün, 23:59 / 00:00 | FR-05 | Birim | Sınır değer | Emir | `src/features/habits/habitLogic.test.ts` | 🟡 #25 |
-| T04 | Haftalık toplam = oturum kayıtlarının toplamı | FR-07 | Birim | White-box | Hüseyin | — | ⏳ (#14) |
+| T04 | Haftalık toplam = oturum kayıtlarının toplamı | FR-07 | Birim | White-box | Hüseyin | `src/features/stats/statsLogic.test.ts` | 🟡 FR-07 PR |
 | T05 | Giriş / çıkış; çıkış sonrası özel veriye erişim | FR-01 | Entegrasyon | Black-box | Enes | — | ⏳ (#5) |
 | T06 | Görev CRUD; başlık 0 · 1 · 100 · 101 karakter | FR-02 | Entegrasyon | Denklik sınıfı | Esra | `src/features/tasks/taskModel.test.ts`, `TasksScreen.test.tsx` | 🟡 #24 |
 | T07 | Çift oturum: aynı oturum iki kez kaydedilmez | FR-04 | Entegrasyon | Black-box | İlker | `src/features/timer/sessions.test.ts` | 🟡 #22 |
