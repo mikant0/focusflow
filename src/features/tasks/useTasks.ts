@@ -29,7 +29,7 @@ export function useTasks() {
 
   useEffect(() => {
     let active = true;
-    loadTasks()
+    void loadTasks()
       .catch(() => [])
       .then((stored) => {
         if (active) {
