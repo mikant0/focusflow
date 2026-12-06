@@ -1,38 +1,37 @@
 import type { TextStyle, ViewStyle } from 'react-native';
 
 /**
- * Material 3 Expressive Pastel renk paleti (lavanta, şeftali ve adaçayı tonları).
- * Eski alan adları (`background`, `surface`, `text`, `muted`, `primary`, `border`)
- * mevcut bileşen ve testlerle uyumluluk için korunur.
+ * Material 3 Expressive renk paleti — Grit (shub39/Grit) koyu kehribar / Gruvbox teması.
+ * Renk kodları Grit ekran görüntülerinden (#1B1107, #281E11, #5A4319, #FFB94F, #F4DFCB, #83A598) alınmıştır.
  */
 export const colors = {
-  background: '#FAF7FD',
-  surface: '#F2ECF9',
-  surfaceContainer: '#E8DFF4',
-  surfaceContainerHigh: '#DED2EE',
-  surfaceCard: '#FFFFFF',
-  text: '#231E2E',
-  muted: '#675F78',
-  primary: '#7E6BC4',
-  onPrimary: '#FFFFFF',
-  primaryContainer: '#EAE2FF',
-  onPrimaryContainer: '#332366',
-  secondaryContainer: '#FCE2D8',
-  onSecondaryContainer: '#592A1C',
-  tertiary: '#4E947A',
-  tertiaryContainer: '#D5F4E6',
-  onTertiaryContainer: '#144432',
-  error: '#C4575F',
-  errorContainer: '#FFE1E3',
-  onErrorContainer: '#5C1920',
-  warningContainer: '#FFF0CA',
-  onWarningContainer: '#664700',
-  infoContainer: '#DCEBFF',
-  onInfoContainer: '#193E6E',
-  inverseSurface: '#342E42',
-  inverseOnSurface: '#F6F2FB',
-  inversePrimary: '#CCC0FF',
-  border: '#E2D9EE',
+  background: '#1B1107',
+  surface: '#281E11',
+  surfaceContainer: '#3F3325',
+  surfaceContainerHigh: '#4E3A17',
+  surfaceCard: '#241A0D',
+  text: '#F4DFCB',
+  muted: '#DAC3AC',
+  primary: '#FFB94F',
+  onPrimary: '#1B1107',
+  primaryContainer: '#5A4319',
+  onPrimaryContainer: '#FFDEAC',
+  secondaryContainer: '#4E3A17',
+  onSecondaryContainer: '#FFDF95',
+  tertiary: '#83A598',
+  tertiaryContainer: '#243B35',
+  onTertiaryContainer: '#C8E6DC',
+  error: '#FF897D',
+  errorContainer: '#5C1E1B',
+  onErrorContainer: '#FFDAD6',
+  warningContainer: '#4A3710',
+  onWarningContainer: '#FFDF95',
+  infoContainer: '#004D65',
+  onInfoContainer: '#BFE9FF',
+  inverseSurface: '#F4DFCB',
+  inverseOnSurface: '#1B1107',
+  inversePrimary: '#8C5400',
+  border: '#4A3A28',
 } as const;
 
 export const spacing = {
@@ -83,16 +82,16 @@ export const typography: Record<'display' | 'headline' | 'title' | 'label' | 'bo
 
 export const elevation: Record<'card' | 'floating', ViewStyle> = {
   card: {
-    shadowColor: '#332366',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.25,
     shadowRadius: 8,
     elevation: 2,
   },
   floating: {
-    shadowColor: '#332366',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.35,
     shadowRadius: 14,
     elevation: 5,
   },

@@ -62,7 +62,7 @@ function AppTabs() {
           );
         })}
       </View>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
     </View>
   );
 }
