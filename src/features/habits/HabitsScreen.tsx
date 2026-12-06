@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { colors, spacing } from '../../shared/theme';
+import { colors, elevation, pressScaleStyle, radii, spacing, typography } from '../../shared/theme';
 import { currentStreak, type Habit, HABIT_NAME_MAX, isDoneOn, toDateKey } from './habitLogic';
 import { useHabits } from './useHabits';
 
@@ -34,43 +34,61 @@ export function HabitsScreen({ now = defaultNow, initialHabits }: Props) {
     <View style={styles.container}>
       <Text style={styles.title}>Alışkanlıklar</Text>
 
-      <View style={styles.form}>
-        <TextInput
-          accessibilityLabel="Alışkanlık adı"
-          placeholder="Örn. 2 litre su iç"
-          value={name}
-          onChangeText={setName}
-          maxLength={HABIT_NAME_MAX}
-          onSubmitEditing={handleAdd}
-          style={styles.input}
-        />
-        <Pressable accessibilityRole="button" onPress={handleAdd} style={styles.addButton}>
-          <Text style={styles.addLabel}>Ekle</Text>
-        </Pressable>
+      <View style={styles.formCard}>
+        <View style={styles.form}>
+          <TextInput
+            accessibilityLabel="Alışkanlık adı"
+            placeholder="Örn. 2 litre su iç"
+            placeholderTextColor={colors.muted}
+            value={name}
+            onChangeText={setName}
+            maxLength={HABIT_NAME_MAX}
+            onSubmitEditing={handleAdd}
+            style={styles.input}
+          />
+          <Pressable
+            accessibilityRole="button"
+            onPress={handleAdd}
+            style={({ pressed }) => [styles.addButton, pressScaleStyle(pressed)]}
+          >
+            <Text style={styles.addLabel}>Ekle</Text>
+          </Pressable>
+        </View>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
       </View>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
 
       <FlatList
+        contentContainerStyle={styles.listContent}
         data={habits}
         keyExtractor={(habit) => habit.id}
         ListEmptyComponent={
-          <Text style={styles.empty}>Henüz alışkanlık yok. Yukarıdan bir tane ekle.</Text>
+          <View style={styles.emptyCard}>
+            <Text style={styles.empty}>Henüz alışkanlık yok. Yukarıdan bir tane ekle.</Text>
+          </View>
         }
         renderItem={({ item }) => {
           const done = isDoneOn(item, today);
           const streak = currentStreak(item, now());
           return (
-            <View style={styles.row}>
+            <View style={[styles.row, done && styles.rowDone]}>
               <View style={styles.info}>
                 <Text style={styles.name}>{item.name}</Text>
-                <Text style={styles.streak}>Seri: {streak} gün</Text>
+                <View style={[styles.streakPill, streak > 0 && styles.streakPillActive]}>
+                  <Text style={[styles.streak, streak > 0 && styles.streakActive]}>
+                    Seri: {streak} gün
+                  </Text>
+                </View>
               </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`${item.name} ${done ? 'işaretini geri al' : 'bugün yapıldı'}`}
                 accessibilityState={{ checked: done }}
                 onPress={() => (done ? undoToday(item.id) : markToday(item.id))}
-                style={[styles.mark, done && styles.markDone]}
+                style={({ pressed }) => [
+                  styles.mark,
+                  done && styles.markDone,
+                  pressScaleStyle(pressed),
+                ]}
               >
                 <Text style={[styles.markLabel, done && styles.markLabelDone]}>
                   {done ? '✓ Bugün' : 'Bugün yaptım'}
@@ -80,7 +98,7 @@ export function HabitsScreen({ now = defaultNow, initialHabits }: Props) {
                 accessibilityRole="button"
                 accessibilityLabel={`${item.name} sil`}
                 onPress={() => removeHabit(item.id)}
-                style={styles.remove}
+                style={({ pressed }) => [styles.remove, pressScaleStyle(pressed)]}
               >
                 <Text style={styles.removeLabel}>Sil</Text>
               </Pressable>
@@ -93,48 +111,83 @@ export function HabitsScreen({ now = defaultNow, initialHabits }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: spacing.md, backgroundColor: colors.background },
-  title: { fontSize: 24, fontWeight: '700', color: colors.text, marginBottom: spacing.md },
+  container: { flex: 1, padding: spacing.lg, backgroundColor: colors.background },
+  title: { ...typography.headline, color: colors.text, marginBottom: spacing.md },
+  formCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: spacing.md,
+  },
   form: { flexDirection: 'row', gap: spacing.sm },
   input: {
     flex: 1,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
     color: colors.text,
+    backgroundColor: colors.surfaceCard,
+    fontSize: 15,
   },
   addButton: {
     backgroundColor: colors.primary,
-    borderRadius: 8,
-    paddingHorizontal: spacing.md,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.lg,
     justifyContent: 'center',
   },
-  addLabel: { color: '#FFFFFF', fontWeight: '700' },
-  error: { color: '#B91C1C', marginTop: spacing.xs },
-  empty: { color: colors.muted, marginTop: spacing.lg, textAlign: 'center' },
+  addLabel: { color: colors.onPrimary, fontWeight: '800', fontSize: 14 },
+  error: { color: colors.error, marginTop: spacing.xs, fontWeight: '600', fontSize: 13 },
+  listContent: { gap: spacing.sm, paddingBottom: spacing.lg },
+  emptyCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
+    padding: spacing.lg,
+    alignItems: 'center',
+  },
+  empty: { color: colors.muted, textAlign: 'center', fontSize: 14 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    padding: spacing.md,
+    borderRadius: radii.lg,
+    backgroundColor: colors.surfaceCard,
+    borderWidth: 1,
+    borderColor: colors.border,
+    ...elevation.card,
   },
-  info: { flex: 1 },
-  name: { fontSize: 16, color: colors.text },
-  streak: { fontSize: 13, color: colors.muted, marginTop: 2 },
+  rowDone: {
+    backgroundColor: colors.surface,
+    borderColor: colors.primaryContainer,
+  },
+  info: { flex: 1, alignItems: 'flex-start', gap: spacing.xs },
+  name: { fontSize: 16, fontWeight: '700', color: colors.text },
+  streakPill: {
+    backgroundColor: colors.surfaceContainer,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 3,
+  },
+  streakPillActive: {
+    backgroundColor: colors.primaryContainer,
+  },
+  streak: { fontSize: 12, fontWeight: '700', color: colors.muted },
+  streakActive: { color: colors.onPrimaryContainer },
   mark: {
     borderWidth: 1,
     borderColor: colors.primary,
-    borderRadius: 8,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 3,
+    backgroundColor: colors.surfaceCard,
   },
   markDone: { backgroundColor: colors.primary },
-  markLabel: { color: colors.primary, fontWeight: '600' },
-  markLabelDone: { color: '#FFFFFF' },
-  remove: { paddingHorizontal: spacing.xs },
-  removeLabel: { color: colors.muted },
+  markLabel: { color: colors.primary, fontWeight: '700', fontSize: 13 },
+  markLabelDone: { color: colors.onPrimary },
+  remove: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
+  removeLabel: { color: colors.error, fontWeight: '600', fontSize: 13 },
 });

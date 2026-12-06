@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 
-import { colors, spacing } from '../../shared/theme';
+import { colors, elevation, pressScaleStyle, radii, spacing, typography } from '../../shared/theme';
 import { type AuthMode, type AuthUser, PASSWORD_MIN_LENGTH } from './authLogic';
 import { type AuthGateway } from './authService';
 import { useAuth } from './useAuth';
@@ -55,15 +55,15 @@ function DeleteAccountSection({ submitting, onDeleteAccount }: DeleteSectionProp
 
   if (!confirming) {
     return (
-      <Pressable
-        testID="auth-open-delete-button"
-        accessibilityRole="button"
-        disabled={submitting}
-        onPress={() => setConfirming(true)}
-        style={styles.dangerOutlineButton}
-      >
-        <Text style={styles.dangerOutlineText}>Hesabı ve Tüm Verileri Sil</Text>
-      </Pressable>
+        <Pressable
+          testID="auth-open-delete-button"
+          accessibilityRole="button"
+          disabled={submitting}
+          onPress={() => setConfirming(true)}
+          style={({ pressed }) => [styles.dangerOutlineButton, pressScaleStyle(pressed)]}
+        >
+          <Text style={styles.dangerOutlineText}>Hesabı ve Tüm Verileri Sil</Text>
+        </Pressable>
     );
   }
 
@@ -77,6 +77,7 @@ function DeleteAccountSection({ submitting, onDeleteAccount }: DeleteSectionProp
         accessibilityLabel="Mevcut parola (gerekirse)"
         autoCapitalize="none"
         placeholder="Mevcut parolanız"
+        placeholderTextColor={colors.muted}
         secureTextEntry
         value={confirmPassword}
         onChangeText={setConfirmPassword}
@@ -91,7 +92,7 @@ function DeleteAccountSection({ submitting, onDeleteAccount }: DeleteSectionProp
             setConfirming(false);
             setConfirmPassword('');
           }}
-          style={styles.cancelButton}
+          style={({ pressed }) => [styles.cancelButton, pressScaleStyle(pressed)]}
         >
           <Text style={styles.cancelButtonText}>Vazgeç</Text>
         </Pressable>
@@ -100,7 +101,11 @@ function DeleteAccountSection({ submitting, onDeleteAccount }: DeleteSectionProp
           accessibilityRole="button"
           disabled={submitting}
           onPress={() => onDeleteAccount(confirmPassword || undefined)}
-          style={[styles.dangerButton, submitting && styles.buttonDisabled]}
+          style={({ pressed }) => [
+            styles.dangerButton,
+            submitting && styles.buttonDisabled,
+            pressScaleStyle(pressed),
+          ]}
         >
           <Text style={styles.dangerButtonText}>Kalıcı Olarak Sil</Text>
         </Pressable>
@@ -244,6 +249,7 @@ function AuthFormView({
           autoComplete="email"
           keyboardType="email-address"
           placeholder="ornek@focusflow.app"
+          placeholderTextColor={colors.muted}
           value={email}
           onChangeText={onChangeEmail}
           style={styles.input}
@@ -257,6 +263,7 @@ function AuthFormView({
               autoCapitalize="none"
               autoComplete="password"
               placeholder="••••••••"
+              placeholderTextColor={colors.muted}
               secureTextEntry
               value={password}
               onChangeText={onChangePassword}
@@ -271,7 +278,11 @@ function AuthFormView({
           accessibilityRole="button"
           disabled={submitting}
           onPress={onSubmit}
-          style={[styles.primaryButton, submitting && styles.buttonDisabled]}
+          style={({ pressed }) => [
+            styles.primaryButton,
+            submitting && styles.buttonDisabled,
+            pressScaleStyle(pressed),
+          ]}
         >
           <Text style={styles.primaryButtonText}>{labels.submit}</Text>
         </Pressable>
@@ -396,26 +407,26 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700',
+    ...typography.headline,
     color: colors.text,
     marginBottom: spacing.md,
   },
   modeTabs: {
     flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: 8,
+    backgroundColor: colors.surfaceContainer,
+    borderRadius: radii.pill,
     padding: spacing.xs,
     marginBottom: spacing.md,
   },
   modeTab: {
     flex: 1,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.sm + 2,
     alignItems: 'center',
-    borderRadius: 6,
+    borderRadius: radii.pill,
   },
   modeTabActive: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.surfaceCard,
+    ...elevation.card,
   },
   modeTabText: {
     fontSize: 14,
@@ -424,61 +435,63 @@ const styles = StyleSheet.create({
   },
   modeTabTextActive: {
     color: colors.primary,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: spacing.md,
+    borderRadius: radii.xl,
+    padding: spacing.lg,
     borderWidth: 1,
     borderColor: colors.border,
     gap: spacing.sm,
+    ...elevation.card,
   },
   label: {
     fontSize: 13,
+    fontWeight: '600',
     color: colors.muted,
   },
   emailValue: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 17,
+    fontWeight: '800',
     color: colors.text,
   },
   badge: {
     alignSelf: 'flex-start',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: 6,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 1,
+    borderRadius: radii.pill,
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
     overflow: 'hidden',
   },
   badgeOk: {
-    backgroundColor: '#DCFCE7',
-    color: '#166534',
+    backgroundColor: colors.tertiaryContainer,
+    color: colors.onTertiaryContainer,
   },
   badgeWarn: {
-    backgroundColor: '#FEF3C7',
-    color: '#92400E',
+    backgroundColor: colors.warningContainer,
+    color: colors.onWarningContainer,
   },
   inputLabel: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '700',
     color: colors.text,
   },
   input: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.surfaceCard,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
     color: colors.text,
     fontSize: 15,
   },
   primaryButton: {
     backgroundColor: colors.primary,
-    borderRadius: 8,
-    paddingVertical: spacing.sm + 4,
+    borderRadius: radii.pill,
+    paddingVertical: spacing.md,
     alignItems: 'center',
     marginTop: spacing.xs,
   },
@@ -486,82 +499,85 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   primaryButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
+    color: colors.onPrimary,
+    fontWeight: '800',
     fontSize: 15,
   },
   secondaryButton: {
     borderWidth: 1,
     borderColor: colors.primary,
-    borderRadius: 8,
-    paddingVertical: spacing.sm,
+    backgroundColor: colors.primaryContainer,
+    borderRadius: radii.pill,
+    paddingVertical: spacing.sm + 2,
     alignItems: 'center',
     marginTop: spacing.xs,
   },
   secondaryButtonText: {
-    color: colors.primary,
-    fontWeight: '600',
+    color: colors.onPrimaryContainer,
+    fontWeight: '700',
     fontSize: 14,
   },
   linkButton: {
     alignItems: 'center',
-    paddingVertical: spacing.xs,
+    paddingVertical: spacing.xs + 2,
   },
   linkText: {
     color: colors.primary,
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   errorBox: {
     marginTop: spacing.md,
-    backgroundColor: '#FEE2E2',
-    borderRadius: 8,
-    padding: spacing.sm,
+    backgroundColor: colors.errorContainer,
+    borderRadius: radii.md,
+    padding: spacing.md,
   },
   errorText: {
-    color: '#B91C1C',
+    color: colors.onErrorContainer,
     fontSize: 14,
+    fontWeight: '600',
   },
   noticeBox: {
     marginTop: spacing.md,
-    backgroundColor: '#DCFCE7',
-    borderRadius: 8,
-    padding: spacing.sm,
+    backgroundColor: colors.tertiaryContainer,
+    borderRadius: radii.md,
+    padding: spacing.md,
   },
   noticeText: {
-    color: '#166534',
+    color: colors.onTertiaryContainer,
     fontSize: 14,
+    fontWeight: '600',
   },
   dangerOutlineButton: {
     borderWidth: 1,
-    borderColor: '#DC2626',
-    borderRadius: 8,
-    paddingVertical: spacing.sm,
+    borderColor: colors.error,
+    borderRadius: radii.pill,
+    paddingVertical: spacing.sm + 2,
     alignItems: 'center',
     marginTop: spacing.xs,
   },
   dangerOutlineText: {
-    color: '#B91C1C',
-    fontWeight: '600',
+    color: colors.error,
+    fontWeight: '700',
     fontSize: 14,
   },
   dangerCard: {
     marginTop: spacing.xs,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
-    backgroundColor: '#FEF2F2',
-    borderRadius: 8,
-    padding: spacing.sm,
-    gap: spacing.xs,
+    borderColor: colors.error,
+    backgroundColor: colors.errorContainer,
+    borderRadius: radii.lg,
+    padding: spacing.md,
+    gap: spacing.sm,
   },
   dangerTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#991B1B',
+    fontSize: 15,
+    fontWeight: '800',
+    color: colors.onErrorContainer,
   },
   dangerHint: {
-    fontSize: 12,
-    color: '#7F1D1D',
+    fontSize: 13,
+    color: colors.onErrorContainer,
   },
   dangerActions: {
     flexDirection: 'row',
@@ -572,26 +588,26 @@ const styles = StyleSheet.create({
     flex: 1,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.background,
-    borderRadius: 8,
-    paddingVertical: spacing.sm,
+    backgroundColor: colors.surfaceCard,
+    borderRadius: radii.pill,
+    paddingVertical: spacing.sm + 2,
     alignItems: 'center',
   },
   cancelButtonText: {
     color: colors.text,
-    fontWeight: '600',
+    fontWeight: '700',
     fontSize: 14,
   },
   dangerButton: {
     flex: 1,
-    backgroundColor: '#DC2626',
-    borderRadius: 8,
-    paddingVertical: spacing.sm,
+    backgroundColor: colors.error,
+    borderRadius: radii.pill,
+    paddingVertical: spacing.sm + 2,
     alignItems: 'center',
   },
   dangerButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
+    color: colors.onPrimary,
+    fontWeight: '800',
     fontSize: 14,
   },
 });

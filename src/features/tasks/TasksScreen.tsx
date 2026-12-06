@@ -1,6 +1,6 @@
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, spacing } from '../../shared/theme';
+import { colors, elevation, pressScaleStyle, radii, spacing, typography } from '../../shared/theme';
 import { TaskForm } from './TaskForm';
 import { TaskRow } from './TaskRow';
 import { useTasks } from './useTasks';
@@ -13,15 +13,22 @@ export function TasksScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Görevler</Text>
-      <Text style={styles.summary}>
-        {doneCount} / {tasks.length} tamamlandı
-      </Text>
+      <View style={styles.headerRow}>
+        <Text style={styles.heading}>Görevler</Text>
+        <View style={styles.summaryPill}>
+          <Text style={styles.summary}>
+            {doneCount} / {tasks.length} tamamlandı
+          </Text>
+        </View>
+      </View>
 
-      <TaskForm mode="add" onSubmit={add} />
+      <View style={styles.formCard}>
+        <TaskForm mode="add" onSubmit={add} />
+      </View>
 
       <FlatList
         style={styles.list}
+        contentContainerStyle={styles.listContent}
         data={tasks}
         keyExtractor={(task) => task.id}
         renderItem={({ item }) => (
@@ -35,7 +42,9 @@ export function TasksScreen() {
         )}
         ListEmptyComponent={
           loaded ? (
-            <Text style={styles.empty}>Henüz görev yok. Yukarıdan ekleyebilirsin.</Text>
+            <View style={styles.emptyCard}>
+              <Text style={styles.empty}>Henüz görev yok. Yukarıdan ekleyebilirsin.</Text>
+            </View>
           ) : undefined
         }
         keyboardShouldPersistTaps="handled"
@@ -44,7 +53,11 @@ export function TasksScreen() {
       {undoMessage ? (
         <View style={styles.undoBar}>
           <Text style={styles.undoText}>{undoMessage}</Text>
-          <Pressable accessibilityRole="button" onPress={undoLast} style={styles.undoButton}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={undoLast}
+            style={({ pressed }) => [styles.undoButton, pressScaleStyle(pressed)]}
+          >
             <Text style={styles.undoButtonText}>Geri al</Text>
           </Pressable>
         </View>
@@ -59,21 +72,48 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     backgroundColor: colors.background,
   },
-  heading: { fontSize: 24, fontWeight: '700', color: colors.text },
-  summary: { fontSize: 14, color: colors.muted, marginBottom: spacing.md },
-  list: { marginTop: spacing.sm },
-  empty: { color: colors.muted, textAlign: 'center', marginTop: spacing.xl },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.md,
+  },
+  heading: { ...typography.headline, color: colors.text },
+  summaryPill: {
+    backgroundColor: colors.primaryContainer,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+  },
+  summary: { ...typography.label, color: colors.onPrimaryContainer },
+  formCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  list: { marginTop: spacing.md },
+  listContent: { gap: spacing.sm, paddingBottom: spacing.lg },
+  emptyCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
+    padding: spacing.lg,
+    alignItems: 'center',
+  },
+  empty: { color: colors.muted, textAlign: 'center', fontSize: 14 },
   undoBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.text,
-    borderRadius: 8,
+    backgroundColor: colors.inverseSurface,
+    borderRadius: radii.md,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.sm + 2,
     marginTop: spacing.sm,
+    ...elevation.floating,
   },
-  undoText: { color: colors.background, fontSize: 14 },
+  undoText: { color: colors.inverseOnSurface, fontSize: 14, fontWeight: '500' },
   undoButton: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
-  undoButtonText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
+  undoButtonText: { color: colors.inversePrimary, fontWeight: '800', fontSize: 14 },
 });

@@ -17,5 +17,8 @@ describe('App', () => {
     await render(<App />);
     await fireEvent.press(screen.getByText('Görevler'));
     expect(await screen.findByLabelText('Yeni görev başlığı')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Özet'));
+    expect(screen.getByText('Haftalık Özet')).toBeTruthy();
   });
 });

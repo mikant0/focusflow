@@ -7,15 +7,15 @@ import { HabitsScreen } from './src/features/habits';
 import { StatsScreen } from './src/features/stats';
 import { TasksScreen } from './src/features/tasks';
 import { FocusTimerProvider, TimerScreen } from './src/features/timer';
-import { colors, spacing } from './src/shared/theme';
+import { colors, pressScaleStyle, radii, spacing } from './src/shared/theme';
 
 // Geçici sekme çubuğu: navigasyon kütüphanesi kararı (docs/adr) verilince değiştirilecek.
 const tabs = [
-  { key: 'timer', label: 'Odak', Screen: TimerScreen },
-  { key: 'tasks', label: 'Görevler', Screen: TasksScreen },
-  { key: 'habits', label: 'Alışkanlık', Screen: HabitsScreen },
-  { key: 'stats', label: 'Özet', Screen: StatsScreen },
-  { key: 'auth', label: 'Hesap', Screen: AuthScreen },
+  { key: 'timer', label: 'Odak', icon: '◷', Screen: TimerScreen },
+  { key: 'tasks', label: 'Görevler', icon: '☑', Screen: TasksScreen },
+  { key: 'habits', label: 'Alışkanlık', icon: '✦', Screen: HabitsScreen },
+  { key: 'stats', label: 'Özet', icon: '◔', Screen: StatsScreen },
+  { key: 'auth', label: 'Hesap', icon: '◎', Screen: AuthScreen },
 ] as const;
 
 type TabKey = (typeof tabs)[number]['key'];
@@ -39,21 +39,25 @@ function AppTabs() {
         <ActiveScreen />
       </View>
       <View style={styles.tabBar}>
-        {tabs.map((tab) => (
-          <Pressable
-            key={tab.key}
-            accessibilityRole="button"
-            accessibilityState={{ selected: tab.key === active }}
-            onPress={() => setActive(tab.key)}
-            style={styles.tab}
-          >
-            <Text style={[styles.tabLabel, tab.key === active && styles.tabLabelActive]}>
-              {tab.label}
-            </Text>
-          </Pressable>
-        ))}
+        {tabs.map((tab) => {
+          const selected = tab.key === active;
+          return (
+            <Pressable
+              key={tab.key}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => setActive(tab.key)}
+              style={({ pressed }) => [styles.tab, pressScaleStyle(pressed)]}
+            >
+              <View style={[styles.indicator, selected && styles.indicatorActive]}>
+                <Text style={[styles.tabIcon, selected && styles.tabIconActive]}>{tab.icon}</Text>
+              </View>
+              <Text style={[styles.tabLabel, selected && styles.tabLabelActive]}>{tab.label}</Text>
+            </Pressable>
+          );
+        })}
       </View>
-      <StatusBar style="auto" />
+      <StatusBar style="dark" />
     </View>
   );
 }
@@ -72,19 +76,38 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
     backgroundColor: colors.surface,
-    paddingBottom: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md + 4,
+    paddingHorizontal: spacing.xs,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: spacing.md,
+    justifyContent: 'center',
+    gap: 4,
+  },
+  indicator: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: 4,
+    borderRadius: radii.pill,
+  },
+  indicatorActive: {
+    backgroundColor: colors.primaryContainer,
+  },
+  tabIcon: {
+    fontSize: 16,
+    color: colors.muted,
+  },
+  tabIconActive: {
+    color: colors.onPrimaryContainer,
   },
   tabLabel: {
-    fontSize: 13,
+    fontSize: 12,
+    fontWeight: '600',
     color: colors.muted,
   },
   tabLabelActive: {
-    color: colors.primary,
-    fontWeight: '700',
+    color: colors.onPrimaryContainer,
+    fontWeight: '800',
   },
 });

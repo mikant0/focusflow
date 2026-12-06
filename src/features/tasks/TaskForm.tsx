@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { colors, spacing } from '../../shared/theme';
+import { colors, pressScaleStyle, radii, spacing } from '../../shared/theme';
 import { ChoiceChips } from './ChoiceChips';
 import {
   CATEGORY_MAX_LENGTH,
@@ -90,11 +90,19 @@ export function TaskForm({ mode, initial = EMPTY, onSubmit, onCancel }: Props) {
           autoFocus={mode === 'edit'}
           style={[styles.input, styles.grow]}
         />
-        <Pressable accessibilityRole="button" onPress={submit} style={styles.primaryButton}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={submit}
+          style={({ pressed }) => [styles.primaryButton, pressScaleStyle(pressed)]}
+        >
           <Text style={styles.primaryButtonText}>{labels.submit}</Text>
         </Pressable>
         {onCancel ? (
-          <Pressable accessibilityRole="button" onPress={onCancel} style={styles.textButton}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={onCancel}
+            style={({ pressed }) => [styles.textButton, pressScaleStyle(pressed)]}
+          >
             <Text style={styles.textButtonText}>Vazgeç</Text>
           </Pressable>
         ) : null}
@@ -149,31 +157,33 @@ const styles = StyleSheet.create({
   spaced: { marginTop: spacing.sm },
   grow: { flex: 1 },
   editBox: {
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    padding: spacing.md,
+    borderRadius: radii.lg,
+    backgroundColor: colors.surfaceContainer,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   input: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
+    borderRadius: radii.md,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    fontSize: 16,
+    paddingVertical: spacing.sm + 1,
+    fontSize: 15,
     color: colors.text,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceCard,
   },
-  small: { fontSize: 14, paddingVertical: spacing.xs },
+  small: { fontSize: 14, paddingVertical: spacing.xs + 2 },
   dateInput: { width: 140, marginLeft: spacing.sm },
   primaryButton: {
     marginLeft: spacing.sm,
     backgroundColor: colors.primary,
-    borderRadius: 8,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.md + 4,
+    paddingVertical: spacing.sm + 2,
   },
-  primaryButtonText: { color: colors.background, fontWeight: '700', fontSize: 16 },
+  primaryButtonText: { color: colors.onPrimary, fontWeight: '800', fontSize: 14 },
   textButton: { paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
-  textButtonText: { color: colors.muted, fontSize: 14 },
-  error: { color: '#C92A2A', fontSize: 13, marginTop: spacing.xs },
+  textButtonText: { color: colors.muted, fontSize: 14, fontWeight: '600' },
+  error: { color: colors.error, fontSize: 13, marginTop: spacing.xs, fontWeight: '600' },
 });
