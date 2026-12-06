@@ -20,7 +20,8 @@ export type AuthActionResult =
   | { ok: true; message?: string }
   | { ok: false; error: string };
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Alan adı parçaları nokta içermez; böylece regex geri izlemeye (ReDoS) yol açmaz.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   'auth/invalid-credential': 'E-posta veya parola hatalı.',
