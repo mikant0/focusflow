@@ -83,7 +83,7 @@ export function markDone(habit: Habit, now: Date): MarkResult {
   if (isDoneOn(habit, today)) {
     return { habit, changed: false };
   }
-  const completions = [...habit.completions, today].sort();
+  const completions = [...habit.completions, today].sort((a, b) => a.localeCompare(b));
   return { habit: { ...habit, completions }, changed: true };
 }
 
