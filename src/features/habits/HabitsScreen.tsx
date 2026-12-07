@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { colors, spacing } from '../../shared/theme';
+import { SyncStatusBanner, useOptionalSync } from '../auth';
 import { currentStreak, type Habit, HABIT_NAME_MAX, isDoneOn, toDateKey } from './habitLogic';
 import { useHabits } from './useHabits';
 
@@ -14,6 +15,7 @@ type Props = {
 const defaultNow = () => new Date();
 
 export function HabitsScreen({ now = defaultNow, initialHabits }: Props) {
+  const sync = useOptionalSync();
   const { habits, addHabit, markToday, undoToday, removeHabit } = useHabits(now, initialHabits);
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -29,10 +31,17 @@ export function HabitsScreen({ now = defaultNow, initialHabits }: Props) {
   };
 
   const today = toDateKey(now());
+  const syncBanner =
+    sync?.snapshot && sync.snapshot.state !== 'synced' ? (
+      <View style={styles.syncBanner}>
+        <SyncStatusBanner snapshot={sync.snapshot} onRetry={() => void sync.retrySync()} />
+      </View>
+    ) : null;
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Alışkanlıklar</Text>
+      {syncBanner}
 
       <View style={styles.form}>
         <TextInput
@@ -95,6 +104,7 @@ export function HabitsScreen({ now = defaultNow, initialHabits }: Props) {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: spacing.md, backgroundColor: colors.background },
   title: { fontSize: 24, fontWeight: '700', color: colors.text, marginBottom: spacing.md },
+  syncBanner: { marginBottom: spacing.sm },
   form: { flexDirection: 'row', gap: spacing.sm },
   input: {
     flex: 1,

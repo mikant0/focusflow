@@ -12,6 +12,12 @@ import {
 
 import { createFirebaseAuthGateway } from './authService';
 import {
+  toFirestoreHabitPayload,
+  toFirestoreSessionPayload,
+  toFirestoreTaskPayload,
+} from './syncDataLogic';
+import { createFirestoreCollectionSubscriber } from './syncRealtime';
+import {
   createFirestoreSyncTransport,
   createMemorySyncStorage,
   createSyncEngine,
@@ -108,5 +114,84 @@ describe('T09 - Çevrimdışı eşitleme: 20 kesinti senaryosu (Firebase Emulato
       'T09 Görev 4',
       'T09 Görev 5',
     ]);
+  });
+
+  it('görev, alışkanlık ve oturum kayıtları kurallara uygun şekilde yazılıp gerçek zamanlı okunur', async () => {
+    const authGateway = createFirebaseAuthGateway(testAuth);
+    const user = await authGateway.register(`t09-cols-${Date.now()}@focusflow.app`, 'GucluPassword123');
+    const engine = createSyncEngine({
+      uid: user.uid,
+      storage: createMemorySyncStorage(),
+      transport: createFirestoreSyncTransport(testDb),
+      initialOnline: true,
+    });
+
+    await engine.enqueueAndSync({
+      collection: 'tasks',
+      docId: 'task-sync-1',
+      type: 'upsert',
+      payload: toFirestoreTaskPayload({
+        id: 'task-sync-1',
+        title: 'Emülatör görev',
+        done: false,
+        status: 'doing',
+        priority: 'high',
+        category: 'Sunum',
+        dueDate: null,
+      }),
+    });
+    await engine.enqueueAndSync({
+      collection: 'habits',
+      docId: 'habit-sync-1',
+      type: 'upsert',
+      payload: toFirestoreHabitPayload({
+        id: 'habit-sync-1',
+        name: 'Su iç',
+        completions: ['2026-12-06'],
+      }),
+    });
+    await engine.enqueueAndSync({
+      collection: 'sessions',
+      docId: 'session-sync-1',
+      type: 'upsert',
+      payload: toFirestoreSessionPayload({
+        id: 'session-sync-1',
+        taskId: 'task-sync-1',
+        startedAt: 1000,
+        endedAt: 61000,
+        durationMs: 60000,
+      }),
+    });
+
+    const received = await new Promise<{
+      tasks: number;
+      habits: number;
+      sessions: number;
+    }>((resolve) => {
+      const state = { tasks: 0, habits: 0, sessions: 0 };
+      const maybeDone = () => {
+        if (state.tasks > 0 && state.habits > 0 && state.sessions > 0) {
+          unsub();
+          resolve(state);
+        }
+      };
+      const subscribe = createFirestoreCollectionSubscriber(testDb);
+      const unsub = subscribe(user.uid, {
+        onTasks: (items) => {
+          state.tasks = items.length;
+          maybeDone();
+        },
+        onHabits: (items) => {
+          state.habits = items.length;
+          maybeDone();
+        },
+        onSessions: (items) => {
+          state.sessions = items.length;
+          maybeDone();
+        },
+      });
+    });
+
+    expect(received).toEqual({ tasks: 1, habits: 1, sessions: 1 });
   });
 });

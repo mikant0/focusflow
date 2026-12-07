@@ -213,7 +213,7 @@ function readStatus(record: Record<string, unknown>): TaskStatus {
 }
 
 /** Kayıtlı veriyi güvenle görev nesnesine çevirir; eski kayıtlardaki eksik alanları varsayılanla doldurur. */
-function normalizeTask(value: unknown): Task | null {
+export function normalizeTask(value: unknown): Task | null {
   if (typeof value !== 'object' || value === null) return null;
   const record = value as Record<string, unknown>;
   if (typeof record.id !== 'string' || typeof record.title !== 'string') return null;

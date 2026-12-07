@@ -17,11 +17,11 @@ Durum: ✅ main'de ve CI'da yeşil · 🟡 PR'da (inceleme bekliyor) · ⏳ hen�
 | T02 | Zamanlayıcı durum geçişleri; arka plandan dönüşte kalan süre | FR-03 | Birim | Durum geçişi | İlker | `src/features/timer/timerLogic.test.ts` | ✅ #22 |
 | T03 | Gün sınırı ve seri: aynı gün çift işaret, atlanan gün, 23:59 / 00:00 | FR-05 | Birim | Sınır değer | Emir | `src/features/habits/habitLogic.test.ts` | ✅ #25 |
 | T04 | Haftalık toplam = oturum kayıtlarının toplamı | FR-07 | Birim | White-box | Hüseyin | — | ⏳ (#14) |
-| T05 | Giriş / çıkış; çıkış sonrası özel veriye erişim | FR-01 | Entegrasyon | Black-box | Enes | `src/features/auth/auth.emulator.test.ts` (`npm run test:rules`, Auth + Firestore Emulator), `authLogic.test.ts`, `authService.test.ts`, `AuthScreen.test.tsx` | ✅ #30 |
+| T05 | Giriş / çıkış; çıkış sonrası özel veriye erişim | FR-01 | Entegrasyon | Black-box | Enes | `src/features/auth/auth.emulator.test.ts` (`npm run test:rules`, Auth + Firestore Emulator), `authLogic.test.ts`, `authService.test.ts`, `AuthScreen.test.tsx`, `SyncProvider.test.tsx` | ✅ #30 |
 | T06 | Görev CRUD; başlık 0 · 1 · 100 · 101 karakter | FR-02 | Entegrasyon | Denklik sınıfı | Esra | `src/features/tasks/taskModel.test.ts`, `TasksScreen.test.tsx` | ✅ #24 |
 | T07 | Çift oturum: aynı oturum iki kez kaydedilmez | FR-04 | Entegrasyon | Black-box | İlker | `src/features/timer/sessions.test.ts` | ✅ #22 |
 | T08 | Yetkisiz erişim: A kullanıcısı B'nin kaydını okuyamaz/yazamaz | NFR-04 | Entegrasyon | Olumsuz test | Enes | `src/shared/firestore.rules.test.ts` (`npm run test:rules`, Firestore Emulator) | ✅ #26 |
-| T09 | Çevrimdışı eşitleme: 20 kesinti senaryosu | FR-06, NFR-03 | Entegrasyon | Hata | Enes | `src/features/auth/syncService.test.ts`, `src/features/auth/sync.emulator.test.ts` (`npm run test:rules`, Auth + Firestore Emulator), `syncLogic.test.ts` | ✅ #31 |
+| T09 | Çevrimdışı eşitleme: 20 kesinti senaryosu | FR-06, NFR-03 | Entegrasyon | Hata | Enes | `src/features/auth/syncService.test.ts`, `src/features/auth/sync.emulator.test.ts` (`npm run test:rules`, Auth + Firestore Emulator), `syncLogic.test.ts`, `SyncProvider.test.tsx` | ✅ #31 |
 
 ## Ölçüm, kullanıcı ve kabul testleri
 

@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { useOptionalSync } from '../auth/SyncProvider';
 import { cancelTimerEnd, scheduleTimerEnd } from './notifications';
 import { addSession, createSessionId, toCompletedSession, type FocusSession } from './sessions';
 import {
@@ -43,13 +44,52 @@ function applyTimer(model: Model, timer: TimerState): Model {
 export type FocusTimer = ReturnType<typeof useFocusTimer>;
 
 export function useFocusTimer() {
+  const sync = useOptionalSync();
+  const isSynced = Boolean(sync?.uid);
+
   const [model, setModel] = useState<Model>(INITIAL_MODEL);
   const [now, setNow] = useState(() => Date.now());
-  const { timer: state, sessions } = model;
+  const { timer: state, sessions: localSessions } = model;
+  const lastPushedSessionId = useRef<string | null>(null);
+  const prevUidRef = useRef<string | null>(null);
+
   const setState = useCallback((next: TimerState | ((previous: TimerState) => TimerState)) => {
     setModel((previous) => applyTimer(previous, typeof next === 'function' ? next(previous.timer) : next));
   }, []);
   const pendingNotification = useRef<Promise<string | null> | null>(null);
+
+  // Tamamlanan odak oturumunu oturum açıksa Firestore'a gönder.
+  useEffect(() => {
+    const completed = toCompletedSession(state);
+    if (completed && sync?.uid && lastPushedSessionId.current !== completed.id) {
+      lastPushedSessionId.current = completed.id;
+      sync.pushSession(completed);
+    }
+  }, [state, sync]);
+
+  // Oturum açılışında bekleyen yerel oturumları aktar; çıkışta özel oturumları temizle.
+  useEffect(() => {
+    const currentUid = sync?.uid ?? null;
+    const prevUid = prevUidRef.current;
+    prevUidRef.current = currentUid;
+
+    if (!prevUid && currentUid && sync) {
+      setModel((prev) => {
+        if (prev.sessions.length > 0) {
+          for (const session of prev.sessions) {
+            lastPushedSessionId.current = session.id;
+            sync.pushSession(session);
+          }
+        }
+        return { ...prev, sessions: [] };
+      });
+    } else if (prevUid && !currentUid) {
+      lastPushedSessionId.current = null;
+      setModel((prev) => ({ ...prev, sessions: [] }));
+    }
+  }, [sync?.uid, sync]);
+
+  const sessions = isSynced ? (sync?.sessions ?? []) : localSessions;
 
   const refresh = useCallback(() => {
     const current = Date.now();
