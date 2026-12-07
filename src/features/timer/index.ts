@@ -1,4 +1,4 @@
-export { FocusTimerProvider } from './FocusTimerProvider';
+export { FocusTimerProvider, useOptionalFocusTimer } from './FocusTimerProvider';
 export { TimerScreen } from './TimerScreen';
 export { useOptionalTimerPreferences } from './timerPreferences';
 export {

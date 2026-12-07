@@ -45,6 +45,14 @@ export function FocusTimerProvider({
   );
 }
 
+/**
+ * Provider dışında da çağrılabilen sürüm: Görevler ekranı oturum listesini (görev başına toplam
+ * odak süresi için) buradan okur; Provider yoksa null döner.
+ */
+export function useOptionalFocusTimer(): FocusTimerContextValue | null {
+  return useContext(FocusTimerContext);
+}
+
 export function useFocusTimerContext(): FocusTimerContextValue {
   const timer = useContext(FocusTimerContext);
   if (!timer) {

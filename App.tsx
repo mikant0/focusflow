@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   Animated,
   Platform,
@@ -21,6 +21,7 @@ import {
   usePressSpring,
   useSpringPop,
 } from './src/shared/animations';
+import { type AppNavigation, AppNavigationContext } from './src/shared/navigation';
 import { TabIcon } from './src/shared/TabIcon';
 import { ThemeProvider, useAppTheme } from './src/shared/ThemeProvider';
 import {
@@ -76,29 +77,47 @@ function AppTabs() {
     setActive(key);
   };
 
+  // Görevler ekranındaki "Odağa başla" kısayolu: Odak sekmesine geç, görevi seçili aç.
+  const [focusTaskId, setFocusTaskId] = useState<string | null>(null);
+  const clearFocusRequest = useCallback(() => setFocusTaskId(null), []);
+  const navigation = useMemo<AppNavigation>(
+    () => ({
+      focusTaskId,
+      openFocus: (taskId) => {
+        setFocusTaskId(taskId);
+        triggerSmoothLayout(200);
+        setActive('timer');
+      },
+      clearFocusRequest,
+    }),
+    [focusTaskId, clearFocusRequest],
+  );
+
   return (
-    <View style={styles.container}>
-      <Animated.View style={[styles.screen, screenAnim]}>
-        <ActiveScreen />
-      </Animated.View>
-
-      <View pointerEvents="box-none" style={styles.floatingWrap}>
-        <Animated.View style={[styles.floatingPill, pillAnim]}>
-          {tabs.map((tab) => (
-            <TabPillButton
-              key={tab.key}
-              tab={tab}
-              selected={tab.key === active}
-              colors={colors}
-              styles={styles}
-              onSelect={() => selectTab(tab.key)}
-            />
-          ))}
+    <AppNavigationContext.Provider value={navigation}>
+      <View style={styles.container}>
+        <Animated.View style={[styles.screen, screenAnim]}>
+          <ActiveScreen />
         </Animated.View>
-      </View>
 
-      <StatusBar style={isDark ? 'light' : 'dark'} />
-    </View>
+        <View pointerEvents="box-none" style={styles.floatingWrap}>
+          <Animated.View style={[styles.floatingPill, pillAnim]}>
+            {tabs.map((tab) => (
+              <TabPillButton
+                key={tab.key}
+                tab={tab}
+                selected={tab.key === active}
+                colors={colors}
+                styles={styles}
+                onSelect={() => selectTab(tab.key)}
+              />
+            ))}
+          </Animated.View>
+        </View>
+
+        <StatusBar style={isDark ? 'light' : 'dark'} />
+      </View>
+    </AppNavigationContext.Provider>
   );
 }
 
