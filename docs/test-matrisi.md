@@ -16,7 +16,7 @@ Durum: ✅ main'de ve CI'da yeşil · 🟡 PR'da (inceleme bekliyor) · ⏳ hen�
 | T01 | Süre sınır değerleri: 0 · 1 · 120 · 121 dk | FR-03 | Birim | Sınır değer | İlker | `src/features/timer/timerLogic.test.ts` | ✅ #22 |
 | T02 | Zamanlayıcı durum geçişleri; arka plandan dönüşte kalan süre | FR-03 | Birim | Durum geçişi | İlker | `src/features/timer/timerLogic.test.ts` | ✅ #22 |
 | T03 | Gün sınırı ve seri: aynı gün çift işaret, atlanan gün, 23:59 / 00:00 | FR-05 | Birim | Sınır değer | Emir | `src/features/habits/habitLogic.test.ts` | ✅ #25 |
-| T04 | Haftalık toplam = oturum kayıtlarının toplamı | FR-07 | Birim | White-box | Hüseyin | — | ⏳ (#14) |
+| T04 | Haftalık toplam = oturum kayıtlarının toplamı | FR-07 | Birim | White-box | Hüseyin | `src/features/stats/statsLogic.test.ts` | ✅ #41 |
 | T05 | Giriş / çıkış; çıkış sonrası özel veriye erişim | FR-01 | Entegrasyon | Black-box | Enes | `src/features/auth/auth.emulator.test.ts` (`npm run test:rules`, Auth + Firestore Emulator), `authLogic.test.ts`, `authService.test.ts`, `AuthScreen.test.tsx`, `SyncProvider.test.tsx` | ✅ #30 |
 | T06 | Görev CRUD; başlık 0 · 1 · 100 · 101 karakter | FR-02 | Entegrasyon | Denklik sınıfı | Esra | `src/features/tasks/taskModel.test.ts`, `TasksScreen.test.tsx` | ✅ #24 |
 | T07 | Çift oturum: aynı oturum iki kez kaydedilmez | FR-04 | Entegrasyon | Black-box | İlker | `src/features/timer/sessions.test.ts` | ✅ #22 |
@@ -45,6 +45,6 @@ Durum: ✅ main'de ve CI'da yeşil · 🟡 PR'da (inceleme bekliyor) · ⏳ hen�
 
 ## Eksikler ve takip
 
-- T04 (#14) için birim testi, T10–T11 için Sprint 4 cihaz/kullanıcı testleri bekleniyor.
+- T10–T11 için Sprint 4 cihaz/kullanıcı testleri bekleniyor.
 - T05 (#30), T08 (#26), T09 (#31) ve T12 (#32) CI'daki `npm run test:rules` adımında Auth + Firestore Emulator üzerinde koşuyor.
 - `main` dal koruması (PR zorunlu, ≥ 1 onay, CI yeşil) repo ayarı olarak bekliyor (#17).
