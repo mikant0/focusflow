@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, spacing } from '../../shared/theme';
+import { useAppTheme } from '../../shared/ThemeProvider';
+import { pressScaleStyle, radii, spacing, type ThemeColors } from '../../shared/theme';
 import { formatSyncStatusLabel, type SyncSnapshot, type SyncState } from './syncLogic';
 
 type Props = {
@@ -8,19 +10,23 @@ type Props = {
   onRetry?: () => void;
 };
 
-const STATE_STYLE_MAP: Record<SyncState, { bg: string; text: string }> = {
-  synced: { bg: '#DCFCE7', text: '#166534' },
-  syncing: { bg: '#DBEAFE', text: '#1E40AF' },
-  pending: { bg: '#FEF3C7', text: '#92400E' },
-  offline: { bg: '#F3F4F6', text: '#374151' },
-  error: { bg: '#FEE2E2', text: '#B91C1C' },
-};
+function getStateColors(colors: ThemeColors): Record<SyncState, { bg: string; text: string }> {
+  return {
+    synced: { bg: colors.tertiaryContainer, text: colors.onTertiaryContainer },
+    syncing: { bg: colors.infoContainer, text: colors.onInfoContainer },
+    pending: { bg: colors.warningContainer, text: colors.onWarningContainer },
+    offline: { bg: colors.surfaceContainer, text: colors.muted },
+    error: { bg: colors.errorContainer, text: colors.onErrorContainer },
+  };
+}
 
 /**
- * Kullanıcıya eşitleme ve çevrimdışı kuyruk durumunu gösterir (FR-06).
+ * Kullanıcıya eşitleme ve çevrimdışı kuyruk durumunu M3 Expressive banner ile gösterir (FR-06).
  */
 export function SyncStatusBanner({ snapshot, onRetry }: Props) {
-  const palette = STATE_STYLE_MAP[snapshot.state];
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const palette = getStateColors(colors)[snapshot.state];
   const label = formatSyncStatusLabel(snapshot);
   const canRetry = Boolean(onRetry) && snapshot.pendingCount > 0 && snapshot.state !== 'syncing';
 
@@ -40,7 +46,7 @@ export function SyncStatusBanner({ snapshot, onRetry }: Props) {
           testID="sync-retry-button"
           accessibilityRole="button"
           onPress={onRetry}
-          style={styles.retryButton}
+          style={({ pressed }) => [styles.retryButton, pressScaleStyle(pressed)]}
         >
           <Text style={styles.retryText}>Tekrar Dene</Text>
         </Pressable>
@@ -49,39 +55,41 @@ export function SyncStatusBanner({ snapshot, onRetry }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    borderRadius: 8,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs + 2,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  textWrap: {
-    flex: 1,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  errorDetail: {
-    fontSize: 12,
-    color: '#B91C1C',
-    marginTop: 2,
-  },
-  retryButton: {
-    borderWidth: 1,
-    borderColor: colors.primary,
-    borderRadius: 6,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    backgroundColor: colors.background,
-  },
-  retryText: {
-    color: colors.primary,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    container: {
+      borderRadius: radii.md,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    textWrap: {
+      flex: 1,
+    },
+    label: {
+      fontSize: 13,
+      fontWeight: '700',
+    },
+    errorDetail: {
+      fontSize: 12,
+      color: colors.onErrorContainer,
+      marginTop: 2,
+    },
+    retryButton: {
+      borderWidth: 1,
+      borderColor: colors.primary,
+      borderRadius: radii.pill,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.xs + 1,
+      backgroundColor: colors.surfaceCard,
+    },
+    retryText: {
+      color: colors.primary,
+      fontSize: 12,
+      fontWeight: '800',
+    },
+  });
+}

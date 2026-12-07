@@ -1,9 +1,17 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, spacing } from '../../shared/theme';
-import { formatDueDate, PRIORITY_LABELS, STATUS_LABELS, type Task, type TaskInput } from './taskModel';
+import { useSpringPop } from '../../shared/animations';
+import { useAppTheme } from '../../shared/ThemeProvider';
+import {
+  pressScaleStyle,
+  radii,
+  spacing,
+  type ThemeColors,
+  type ThemeElevation,
+} from '../../shared/theme';
 import { TaskForm } from './TaskForm';
+import { formatDueDate, PRIORITY_LABELS, STATUS_LABELS, type Task, type TaskInput } from './taskModel';
 
 type Props = {
   task: Task;
@@ -14,11 +22,15 @@ type Props = {
   onUpdate: (id: string, input: TaskInput) => string | null;
 };
 
-const STATUS_COLORS: Record<Task['status'], string> = {
-  todo: colors.muted,
-  doing: '#1971C2',
-  done: '#2F9E44',
-};
+function getStatusBadgeColors(
+  colors: ThemeColors
+): Record<Task['status'], { bg: string; text: string }> {
+  return {
+    todo: { bg: colors.surfaceContainer, text: colors.muted },
+    doing: { bg: colors.infoContainer, text: colors.onInfoContainer },
+    done: { bg: colors.tertiaryContainer, text: colors.onTertiaryContainer },
+  };
+}
 
 function details(task: Task): string {
   const parts = [`${PRIORITY_LABELS[task.priority]} öncelik`];
@@ -28,7 +40,10 @@ function details(task: Task): string {
 }
 
 export function TaskRow({ task, onToggle, onCycleStatus, onRemove, onUpdate }: Props) {
+  const { colors, elevation } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors, elevation), [colors, elevation]);
   const [editing, setEditing] = useState(false);
+  const rowPop = useSpringPop(task.done, 0.93);
 
   if (editing) {
     return (
@@ -51,14 +66,20 @@ export function TaskRow({ task, onToggle, onCycleStatus, onRemove, onUpdate }: P
     );
   }
 
+  const badgePalette = getStatusBadgeColors(colors)[task.status];
+
   return (
-    <View style={styles.row}>
+    <Animated.View style={[styles.row, task.done && styles.rowDone, rowPop]}>
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: task.done }}
         accessibilityLabel={`${task.title} tamamlandı`}
         onPress={() => onToggle(task.id)}
-        style={[styles.checkbox, task.done && styles.checkboxDone]}
+        style={({ pressed }) => [
+          styles.checkbox,
+          task.done && styles.checkboxDone,
+          pressScaleStyle(pressed),
+        ]}
       >
         {task.done ? <Text style={styles.checkmark}>✓</Text> : null}
       </Pressable>
@@ -69,58 +90,78 @@ export function TaskRow({ task, onToggle, onCycleStatus, onRemove, onUpdate }: P
             accessibilityRole="button"
             accessibilityLabel={`Durum: ${STATUS_LABELS[task.status]}, değiştir`}
             onPress={() => onCycleStatus(task)}
-            style={[styles.status, { borderColor: STATUS_COLORS[task.status] }]}
+            style={({ pressed }) => [
+              styles.status,
+              { backgroundColor: badgePalette.bg },
+              pressScaleStyle(pressed),
+            ]}
           >
-            <Text style={[styles.statusText, { color: STATUS_COLORS[task.status] }]}>
+            <Text style={[styles.statusText, { color: badgePalette.text }]}>
               {STATUS_LABELS[task.status]}
             </Text>
           </Pressable>
           <Text style={styles.meta}>{details(task)}</Text>
         </View>
       </View>
-      <Pressable accessibilityRole="button" onPress={() => setEditing(true)} style={styles.action}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setEditing(true)}
+        style={({ pressed }) => [styles.action, pressScaleStyle(pressed)]}
+      >
         <Text style={styles.actionText}>Düzenle</Text>
       </Pressable>
-      <Pressable accessibilityRole="button" onPress={() => onRemove(task.id)} style={styles.action}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => onRemove(task.id)}
+        style={({ pressed }) => [styles.action, pressScaleStyle(pressed)]}
+      >
         <Text style={styles.actionDanger}>Sil</Text>
       </Pressable>
-    </View>
+    </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  body: { flex: 1 },
-  checkbox: {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm,
-  },
-  checkboxDone: { backgroundColor: colors.primary },
-  checkmark: { color: colors.background, fontWeight: '700' },
-  title: { fontSize: 16, color: colors.text },
-  titleDone: { color: colors.muted, textDecorationLine: 'line-through' },
-  metaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginTop: 2 },
-  status: {
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: spacing.xs + 2,
-    marginRight: spacing.xs,
-  },
-  statusText: { fontSize: 12, fontWeight: '600' },
-  meta: { fontSize: 12, color: colors.muted },
-  action: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
-  actionText: { color: colors.muted, fontSize: 14 },
-  actionDanger: { color: '#C92A2A', fontSize: 14 },
-});
+function createStyles(colors: ThemeColors, elevation: ThemeElevation) {
+  return StyleSheet.create({
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: spacing.md,
+      borderRadius: radii.lg,
+      backgroundColor: colors.surfaceCard,
+      borderWidth: 1,
+      borderColor: colors.border,
+      ...elevation.card,
+    },
+    rowDone: {
+      backgroundColor: colors.surface,
+    },
+    body: { flex: 1, flexShrink: 1 },
+    checkbox: {
+      width: 24,
+      height: 24,
+      borderRadius: radii.xs,
+      borderWidth: 2,
+      borderColor: colors.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: spacing.sm + 2,
+      backgroundColor: colors.surfaceCard,
+    },
+    checkboxDone: { backgroundColor: colors.primary },
+    checkmark: { color: colors.onPrimary, fontWeight: '800', fontSize: 13 },
+    title: { fontSize: 16, fontWeight: '600', color: colors.text },
+    titleDone: { color: colors.muted, textDecorationLine: 'line-through' },
+    metaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginTop: 4, gap: 6 },
+    status: {
+      borderRadius: radii.pill,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: 2,
+    },
+    statusText: { fontSize: 12, fontWeight: '700' },
+    meta: { fontSize: 12, color: colors.muted },
+    action: { paddingHorizontal: spacing.xs + 2, paddingVertical: spacing.xs },
+    actionText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
+    actionDanger: { color: colors.error, fontSize: 13, fontWeight: '600' },
+  });
+}

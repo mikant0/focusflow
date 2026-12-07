@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { colors, spacing } from '../../shared/theme';
+import { useAppTheme } from '../../shared/ThemeProvider';
+import { pressScaleStyle, radii, spacing, type ThemeColors } from '../../shared/theme';
 import { ChoiceChips } from './ChoiceChips';
 import {
   CATEGORY_MAX_LENGTH,
@@ -55,6 +56,8 @@ const EMPTY: TaskInput & { status: TaskStatus } = {
 
 /** Görev ekleme ve düzenleme formu; doğrulama taskModel'de yapılır. */
 export function TaskForm({ mode, initial = EMPTY, onSubmit, onCancel }: Props) {
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const labels = LABELS[mode];
   const [title, setTitle] = useState(initial.title);
   const [priority, setPriority] = useState<TaskPriority>(initial.priority);
@@ -84,17 +87,28 @@ export function TaskForm({ mode, initial = EMPTY, onSubmit, onCancel }: Props) {
           placeholder={labels.placeholder}
           placeholderTextColor={colors.muted}
           value={title}
-          onChangeText={setTitle}
+          onChangeText={(text) => {
+            setTitle(text);
+            if (error) setError(null);
+          }}
           onSubmitEditing={submit}
           maxLength={TITLE_MAX_LENGTH + 20}
           autoFocus={mode === 'edit'}
           style={[styles.input, styles.grow]}
         />
-        <Pressable accessibilityRole="button" onPress={submit} style={styles.primaryButton}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={submit}
+          style={({ pressed }) => [styles.primaryButton, pressScaleStyle(pressed)]}
+        >
           <Text style={styles.primaryButtonText}>{labels.submit}</Text>
         </Pressable>
         {onCancel ? (
-          <Pressable accessibilityRole="button" onPress={onCancel} style={styles.textButton}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={onCancel}
+            style={({ pressed }) => [styles.textButton, pressScaleStyle(pressed)]}
+          >
             <Text style={styles.textButtonText}>Vazgeç</Text>
           </Pressable>
         ) : null}
@@ -106,7 +120,10 @@ export function TaskForm({ mode, initial = EMPTY, onSubmit, onCancel }: Props) {
           placeholder="Kategori (isteğe bağlı)"
           placeholderTextColor={colors.muted}
           value={category}
-          onChangeText={setCategory}
+          onChangeText={(text) => {
+            setCategory(text);
+            if (error) setError(null);
+          }}
           maxLength={CATEGORY_MAX_LENGTH + 10}
           style={[styles.input, styles.grow, styles.small]}
         />
@@ -115,7 +132,10 @@ export function TaskForm({ mode, initial = EMPTY, onSubmit, onCancel }: Props) {
           placeholder="Tarih GG.AA.YYYY"
           placeholderTextColor={colors.muted}
           value={dueDate}
-          onChangeText={setDueDate}
+          onChangeText={(text) => {
+            setDueDate(text);
+            if (error) setError(null);
+          }}
           keyboardType="numbers-and-punctuation"
           maxLength={10}
           style={[styles.input, styles.dateInput, styles.small]}
@@ -144,36 +164,40 @@ export function TaskForm({ mode, initial = EMPTY, onSubmit, onCancel }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center' },
-  spaced: { marginTop: spacing.sm },
-  grow: { flex: 1 },
-  editBox: {
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    fontSize: 16,
-    color: colors.text,
-    backgroundColor: colors.surface,
-  },
-  small: { fontSize: 14, paddingVertical: spacing.xs },
-  dateInput: { width: 140, marginLeft: spacing.sm },
-  primaryButton: {
-    marginLeft: spacing.sm,
-    backgroundColor: colors.primary,
-    borderRadius: 8,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  primaryButtonText: { color: colors.background, fontWeight: '700', fontSize: 16 },
-  textButton: { paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
-  textButtonText: { color: colors.muted, fontSize: 14 },
-  error: { color: '#C92A2A', fontSize: 13, marginTop: spacing.xs },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    row: { flexDirection: 'row', alignItems: 'center' },
+    spaced: { marginTop: spacing.sm },
+    grow: { flex: 1 },
+    editBox: {
+      padding: spacing.md,
+      borderRadius: radii.lg,
+      backgroundColor: colors.surfaceContainer,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    input: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radii.md,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm + 1,
+      fontSize: 15,
+      color: colors.text,
+      backgroundColor: colors.surfaceCard,
+    },
+    small: { fontSize: 14, paddingVertical: spacing.xs + 2 },
+    dateInput: { width: 140, marginLeft: spacing.sm },
+    primaryButton: {
+      marginLeft: spacing.sm,
+      backgroundColor: colors.primary,
+      borderRadius: radii.pill,
+      paddingHorizontal: spacing.md + 4,
+      paddingVertical: spacing.sm + 2,
+    },
+    primaryButtonText: { color: colors.onPrimary, fontWeight: '800', fontSize: 14 },
+    textButton: { paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
+    textButtonText: { color: colors.muted, fontSize: 14, fontWeight: '600' },
+    error: { color: colors.error, fontSize: 13, marginTop: spacing.xs, fontWeight: '600' },
+  });
+}

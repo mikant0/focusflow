@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,12 +10,25 @@ import {
   View,
 } from 'react-native';
 
-import { colors, spacing } from '../../shared/theme';
+import { triggerSmoothLayout, useFadeSlideIn } from '../../shared/animations';
+import { useAppTheme } from '../../shared/ThemeProvider';
+import {
+  pressScaleStyle,
+  radii,
+  resolveThemeColors,
+  spacing,
+  THEME_ACCENT_OPTIONS,
+  type ThemeColors,
+  type ThemeElevation,
+  type ThemeMode,
+  typography,
+} from '../../shared/theme';
 import { type AuthMode, type AuthUser, PASSWORD_MIN_LENGTH } from './authLogic';
 import { type AuthGateway } from './authService';
 import { type SyncSnapshot } from './syncLogic';
 import { useOptionalSync } from './SyncProvider';
 import { SyncStatusBanner } from './SyncStatusBanner';
+import { TimerSettingsCard } from './TimerSettingsCard';
 import { useAuth } from './useAuth';
 
 type Props = {
@@ -22,37 +36,126 @@ type Props = {
   gateway?: AuthGateway;
 };
 
+type AuthStyles = ReturnType<typeof createStyles>;
+
+const THEME_OPTIONS: readonly { key: ThemeMode; label: string }[] = [
+  { key: 'system', label: 'Sistem' },
+  { key: 'light', label: 'Açık' },
+  { key: 'dark', label: 'Koyu' },
+];
+
+function ThemeAccentRow({ styles }: { styles: AuthStyles }) {
+  const { accent, isDark, colors, setAccent } = useAppTheme();
+  return (
+    <View style={styles.accentRow}>
+      {THEME_ACCENT_OPTIONS.map((option) => {
+        const preview = resolveThemeColors(isDark ? 'dark' : 'light', null, option.id).colors;
+        const selected = accent === option.id;
+        return (
+          <Pressable
+            key={option.id}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selected }}
+            accessibilityLabel={`Renk teması: ${option.label}`}
+            onPress={() => setAccent(option.id)}
+            style={({ pressed }) => [
+              styles.accentChip,
+              {
+                backgroundColor: preview.primaryContainer,
+                borderColor: selected ? preview.primary : colors.border,
+              },
+              pressScaleStyle(pressed),
+            ]}
+          >
+            <View style={[styles.accentDot, { backgroundColor: preview.primary }]} />
+            <Text style={[styles.accentText, { color: preview.onPrimaryContainer }]}>
+              {option.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function ThemeModeCard({ styles }: { styles: AuthStyles }) {
+  const { mode, setMode } = useAppTheme();
+  return (
+    <View style={styles.themeCard}>
+      <Text style={styles.sectionHeading}>Görünüm</Text>
+      <Text style={styles.label}>Tema modu</Text>
+      <View style={styles.modeTabs}>
+        {THEME_OPTIONS.map((option) => {
+          const selected = mode === option.key;
+          return (
+            <Pressable
+              key={option.key}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              accessibilityLabel={`Tema: ${option.label}`}
+              onPress={() => setMode(option.key)}
+              style={({ pressed }) => [
+                styles.modeTab,
+                selected && styles.modeTabActive,
+                pressScaleStyle(pressed),
+              ]}
+            >
+              <Text style={[styles.modeTabText, selected && styles.modeTabTextActive]}>
+                {option.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <Text style={styles.label}>Renk teması</Text>
+      <ThemeAccentRow styles={styles} />
+    </View>
+  );
+}
+
 type FeedbackProps = {
+  styles: AuthStyles;
   error: string | null;
   notice: string | null;
 };
 
-function FeedbackBanner({ error, notice }: FeedbackProps) {
+function FeedbackBanner({ styles, error, notice }: FeedbackProps) {
+  const animStyle = useFadeSlideIn(error ?? notice ?? 'empty', 8, 180);
   if (error) {
     return (
-      <View style={styles.errorBox}>
+      <Animated.View style={[styles.errorBox, animStyle]}>
         <Text accessibilityRole="alert" style={styles.errorText}>
           {error}
         </Text>
-      </View>
+      </Animated.View>
     );
   }
   if (notice) {
     return (
-      <View style={styles.noticeBox}>
+      <Animated.View style={[styles.noticeBox, animStyle]}>
         <Text style={styles.noticeText}>{notice}</Text>
-      </View>
+      </Animated.View>
     );
   }
   return null;
 }
 
 type DeleteSectionProps = {
+  styles: AuthStyles;
+  colors: ThemeColors;
   submitting: boolean;
   onDeleteAccount: (password?: string) => void;
+  onClearFeedback: () => void;
 };
 
-function DeleteAccountSection({ submitting, onDeleteAccount }: DeleteSectionProps) {
+function DeleteAccountSection({
+  styles,
+  colors,
+  submitting,
+  onDeleteAccount,
+  onClearFeedback,
+}: DeleteSectionProps) {
   const [confirming, setConfirming] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState('');
 
@@ -62,8 +165,11 @@ function DeleteAccountSection({ submitting, onDeleteAccount }: DeleteSectionProp
         testID="auth-open-delete-button"
         accessibilityRole="button"
         disabled={submitting}
-        onPress={() => setConfirming(true)}
-        style={styles.dangerOutlineButton}
+        onPress={() => {
+          triggerSmoothLayout();
+          setConfirming(true);
+        }}
+        style={({ pressed }) => [styles.dangerOutlineButton, pressScaleStyle(pressed)]}
       >
         <Text style={styles.dangerOutlineText}>Hesabı ve Tüm Verileri Sil</Text>
       </Pressable>
@@ -80,9 +186,13 @@ function DeleteAccountSection({ submitting, onDeleteAccount }: DeleteSectionProp
         accessibilityLabel="Mevcut parola (gerekirse)"
         autoCapitalize="none"
         placeholder="Mevcut parolanız"
+        placeholderTextColor={colors.muted}
         secureTextEntry
         value={confirmPassword}
-        onChangeText={setConfirmPassword}
+        onChangeText={(value) => {
+          setConfirmPassword(value);
+          onClearFeedback();
+        }}
         style={styles.input}
       />
       <View style={styles.dangerActions}>
@@ -91,10 +201,12 @@ function DeleteAccountSection({ submitting, onDeleteAccount }: DeleteSectionProp
           accessibilityRole="button"
           disabled={submitting}
           onPress={() => {
+            triggerSmoothLayout();
             setConfirming(false);
             setConfirmPassword('');
+            onClearFeedback();
           }}
-          style={styles.cancelButton}
+          style={({ pressed }) => [styles.cancelButton, pressScaleStyle(pressed)]}
         >
           <Text style={styles.cancelButtonText}>Vazgeç</Text>
         </Pressable>
@@ -103,7 +215,11 @@ function DeleteAccountSection({ submitting, onDeleteAccount }: DeleteSectionProp
           accessibilityRole="button"
           disabled={submitting}
           onPress={() => onDeleteAccount(confirmPassword || undefined)}
-          style={[styles.dangerButton, submitting && styles.buttonDisabled]}
+          style={({ pressed }) => [
+            styles.dangerButton,
+            submitting && styles.buttonDisabled,
+            pressScaleStyle(pressed),
+          ]}
         >
           <Text style={styles.dangerButtonText}>Kalıcı Olarak Sil</Text>
         </Pressable>
@@ -113,6 +229,8 @@ function DeleteAccountSection({ submitting, onDeleteAccount }: DeleteSectionProp
 }
 
 type SignedInViewProps = {
+  styles: AuthStyles;
+  colors: ThemeColors;
   user: AuthUser;
   submitting: boolean;
   error: string | null;
@@ -122,9 +240,12 @@ type SignedInViewProps = {
   onResendVerification: () => void;
   onSignOut: () => void;
   onDeleteAccount: (password?: string) => void;
+  onClearFeedback: () => void;
 };
 
 function SignedInView({
+  styles,
+  colors,
   user,
   submitting,
   error,
@@ -134,12 +255,18 @@ function SignedInView({
   onResendVerification,
   onSignOut,
   onDeleteAccount,
+  onClearFeedback,
 }: SignedInViewProps) {
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Text style={styles.title}>Hesap</Text>
+      <View style={styles.headerBlock}>
+        <Text style={styles.title}>Ayarlar</Text>
+        <Text style={styles.subtitle}>Hesap, zamanlayıcı ve görünüm tercihleri</Text>
+      </View>
       {syncSnapshot ? <SyncStatusBanner snapshot={syncSnapshot} onRetry={onRetrySync} /> : null}
+
       <View style={styles.card}>
+        <Text style={styles.sectionHeading}>Hesap</Text>
         <Text style={styles.label}>Oturum açık</Text>
         <Text style={styles.emailValue}>{user.email ?? 'E-posta tanımlı değil'}</Text>
         <Text style={[styles.badge, user.emailVerified ? styles.badgeOk : styles.badgeWarn]}>
@@ -151,25 +278,40 @@ function SignedInView({
             accessibilityRole="button"
             disabled={submitting}
             onPress={onResendVerification}
-            style={styles.secondaryButton}
+            style={({ pressed }) => [styles.secondaryButton, pressScaleStyle(pressed)]}
           >
             <Text style={styles.secondaryButtonText}>Doğrulama e-postasını tekrar gönder</Text>
           </Pressable>
         ) : null}
+      </View>
 
+      <TimerSettingsCard />
+      <ThemeModeCard styles={styles} />
+      <FeedbackBanner styles={styles} error={error} notice={notice} />
+
+      <View style={styles.bottomActions}>
         <Pressable
           testID="auth-signout-button"
           accessibilityRole="button"
           disabled={submitting}
           onPress={onSignOut}
-          style={[styles.primaryButton, submitting && styles.buttonDisabled]}
+          style={({ pressed }) => [
+            styles.primaryButton,
+            submitting && styles.buttonDisabled,
+            pressScaleStyle(pressed),
+          ]}
         >
           <Text style={styles.primaryButtonText}>Çıkış Yap</Text>
         </Pressable>
 
-        <DeleteAccountSection submitting={submitting} onDeleteAccount={onDeleteAccount} />
+        <DeleteAccountSection
+          styles={styles}
+          colors={colors}
+          submitting={submitting}
+          onDeleteAccount={onDeleteAccount}
+          onClearFeedback={onClearFeedback}
+        />
       </View>
-      <FeedbackBanner error={error} notice={notice} />
     </ScrollView>
   );
 }
@@ -181,11 +323,12 @@ const MODE_LABELS: Record<AuthMode, { title: string; submit: string }> = {
 };
 
 type ModeTabsProps = {
+  styles: AuthStyles;
   mode: AuthMode;
   onSelect: (mode: AuthMode) => void;
 };
 
-function ModeTabs({ mode, onSelect }: ModeTabsProps) {
+function ModeTabs({ styles, mode, onSelect }: ModeTabsProps) {
   if (mode === 'reset') {
     return null;
   }
@@ -199,7 +342,11 @@ function ModeTabs({ mode, onSelect }: ModeTabsProps) {
             accessibilityRole="button"
             accessibilityState={{ selected }}
             onPress={() => onSelect(tabMode)}
-            style={[styles.modeTab, selected && styles.modeTabActive]}
+            style={({ pressed }) => [
+              styles.modeTab,
+              selected && styles.modeTabActive,
+              pressScaleStyle(pressed),
+            ]}
           >
             <Text style={[styles.modeTabText, selected && styles.modeTabTextActive]}>
               {tabMode === 'login' ? 'Giriş Yap' : 'Kayıt Ol'}
@@ -212,6 +359,8 @@ function ModeTabs({ mode, onSelect }: ModeTabsProps) {
 }
 
 type AuthFormViewProps = {
+  styles: AuthStyles;
+  colors: ThemeColors;
   mode: AuthMode;
   email: string;
   password: string;
@@ -225,6 +374,8 @@ type AuthFormViewProps = {
 };
 
 function AuthFormView({
+  styles,
+  colors,
   mode,
   email,
   password,
@@ -241,10 +392,14 @@ function AuthFormView({
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Text style={styles.title}>{labels.title}</Text>
-      <ModeTabs mode={mode} onSelect={onSwitchMode} />
+      <View style={styles.headerBlock}>
+        <Text style={styles.title}>Ayarlar</Text>
+        <Text style={styles.subtitle}>Hesap, zamanlayıcı ve görünüm tercihleri</Text>
+      </View>
+      <ModeTabs styles={styles} mode={mode} onSelect={onSwitchMode} />
 
       <View style={styles.card}>
+        <Text style={styles.sectionHeading}>Hesap</Text>
         <Text style={styles.inputLabel}>E-posta</Text>
         <TextInput
           accessibilityLabel="E-posta"
@@ -252,6 +407,7 @@ function AuthFormView({
           autoComplete="email"
           keyboardType="email-address"
           placeholder="ornek@focusflow.app"
+          placeholderTextColor={colors.muted}
           value={email}
           onChangeText={onChangeEmail}
           style={styles.input}
@@ -265,6 +421,7 @@ function AuthFormView({
               autoCapitalize="none"
               autoComplete="password"
               placeholder="••••••••"
+              placeholderTextColor={colors.muted}
               secureTextEntry
               value={password}
               onChangeText={onChangePassword}
@@ -279,7 +436,11 @@ function AuthFormView({
           accessibilityRole="button"
           disabled={submitting}
           onPress={onSubmit}
-          style={[styles.primaryButton, submitting && styles.buttonDisabled]}
+          style={({ pressed }) => [
+            styles.primaryButton,
+            submitting && styles.buttonDisabled,
+            pressScaleStyle(pressed),
+          ]}
         >
           <Text style={styles.primaryButtonText}>{labels.submit}</Text>
         </Pressable>
@@ -287,7 +448,7 @@ function AuthFormView({
         <Pressable
           accessibilityRole="button"
           onPress={() => onSwitchMode(isReset ? 'login' : 'reset')}
-          style={styles.linkButton}
+          style={({ pressed }) => [styles.linkButton, pressScaleStyle(pressed)]}
         >
           <Text style={styles.linkText}>
             {isReset ? 'Giriş ekranına dön' : 'Şifremi unuttum'}
@@ -295,14 +456,18 @@ function AuthFormView({
         </Pressable>
       </View>
 
-      <FeedbackBanner error={error} notice={notice} />
+      <FeedbackBanner styles={styles} error={error} notice={notice} />
+      <TimerSettingsCard />
+      <ThemeModeCard styles={styles} />
     </ScrollView>
   );
 }
 
-/** FR-01 Hesap ekranı: kayıt, giriş, çıkış ve şifre sıfırlama. */
+/** FR-01 Hesap ekranı: kayıt, giriş, çıkış, şifre sıfırlama ve hesap silme. */
 export function AuthScreen({ gateway }: Props) {
   const sync = useOptionalSync();
+  const { colors, elevation } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors, elevation), [colors, elevation]);
   const {
     user,
     loading,
@@ -334,6 +499,8 @@ export function AuthScreen({ gateway }: Props) {
   if (user) {
     return (
       <SignedInView
+        styles={styles}
+        colors={colors}
         user={user}
         submitting={submitting}
         error={error}
@@ -356,6 +523,7 @@ export function AuthScreen({ gateway }: Props) {
             }
           })();
         }}
+        onClearFeedback={clearFeedback}
       />
     );
   }
@@ -379,14 +547,22 @@ export function AuthScreen({ gateway }: Props) {
 
   return (
     <AuthFormView
+      styles={styles}
+      colors={colors}
       mode={mode}
       email={email}
       password={password}
       submitting={submitting}
       error={error}
       notice={notice}
-      onChangeEmail={setEmail}
-      onChangePassword={setPassword}
+      onChangeEmail={(value) => {
+        setEmail(value);
+        if (error || notice) clearFeedback();
+      }}
+      onChangePassword={(value) => {
+        setPassword(value);
+        if (error || notice) clearFeedback();
+      }}
       onSwitchMode={switchMode}
       onSubmit={() => {
         void handleSubmit();
@@ -395,221 +571,279 @@ export function AuthScreen({ gateway }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    padding: spacing.lg,
-    backgroundColor: colors.background,
-  },
-  loadingContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.lg,
-    backgroundColor: colors.background,
-    gap: spacing.sm,
-  },
-  loadingText: {
-    fontSize: 14,
-    color: colors.muted,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: colors.text,
-    marginBottom: spacing.md,
-  },
-  modeTabs: {
-    flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: 8,
-    padding: spacing.xs,
-    marginBottom: spacing.md,
-  },
-  modeTab: {
-    flex: 1,
-    paddingVertical: spacing.sm,
-    alignItems: 'center',
-    borderRadius: 6,
-  },
-  modeTabActive: {
-    backgroundColor: colors.background,
-  },
-  modeTabText: {
-    fontSize: 14,
-    color: colors.muted,
-    fontWeight: '600',
-  },
-  modeTabTextActive: {
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    gap: spacing.sm,
-  },
-  label: {
-    fontSize: 13,
-    color: colors.muted,
-  },
-  emailValue: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  badge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: 6,
-    fontSize: 12,
-    fontWeight: '600',
-    overflow: 'hidden',
-  },
-  badgeOk: {
-    backgroundColor: '#DCFCE7',
-    color: '#166534',
-  },
-  badgeWarn: {
-    backgroundColor: '#FEF3C7',
-    color: '#92400E',
-  },
-  inputLabel: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  input: {
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm,
-    color: colors.text,
-    fontSize: 15,
-  },
-  primaryButton: {
-    backgroundColor: colors.primary,
-    borderRadius: 8,
-    paddingVertical: spacing.sm + 4,
-    alignItems: 'center',
-    marginTop: spacing.xs,
-  },
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-  primaryButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 15,
-  },
-  secondaryButton: {
-    borderWidth: 1,
-    borderColor: colors.primary,
-    borderRadius: 8,
-    paddingVertical: spacing.sm,
-    alignItems: 'center',
-    marginTop: spacing.xs,
-  },
-  secondaryButtonText: {
-    color: colors.primary,
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  linkButton: {
-    alignItems: 'center',
-    paddingVertical: spacing.xs,
-  },
-  linkText: {
-    color: colors.primary,
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  errorBox: {
-    marginTop: spacing.md,
-    backgroundColor: '#FEE2E2',
-    borderRadius: 8,
-    padding: spacing.sm,
-  },
-  errorText: {
-    color: '#B91C1C',
-    fontSize: 14,
-  },
-  noticeBox: {
-    marginTop: spacing.md,
-    backgroundColor: '#DCFCE7',
-    borderRadius: 8,
-    padding: spacing.sm,
-  },
-  noticeText: {
-    color: '#166534',
-    fontSize: 14,
-  },
-  dangerOutlineButton: {
-    borderWidth: 1,
-    borderColor: '#DC2626',
-    borderRadius: 8,
-    paddingVertical: spacing.sm,
-    alignItems: 'center',
-    marginTop: spacing.xs,
-  },
-  dangerOutlineText: {
-    color: '#B91C1C',
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  dangerCard: {
-    marginTop: spacing.xs,
-    borderWidth: 1,
-    borderColor: '#FCA5A5',
-    backgroundColor: '#FEF2F2',
-    borderRadius: 8,
-    padding: spacing.sm,
-    gap: spacing.xs,
-  },
-  dangerTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#991B1B',
-  },
-  dangerHint: {
-    fontSize: 12,
-    color: '#7F1D1D',
-  },
-  dangerActions: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-  },
-  cancelButton: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.background,
-    borderRadius: 8,
-    paddingVertical: spacing.sm,
-    alignItems: 'center',
-  },
-  cancelButtonText: {
-    color: colors.text,
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  dangerButton: {
-    flex: 1,
-    backgroundColor: '#DC2626',
-    borderRadius: 8,
-    paddingVertical: spacing.sm,
-    alignItems: 'center',
-  },
-  dangerButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 14,
-  },
-});
+function createStyles(colors: ThemeColors, elevation: ThemeElevation) {
+  return StyleSheet.create({
+    container: {
+      flexGrow: 1,
+      padding: spacing.lg,
+      paddingBottom: 108,
+      backgroundColor: colors.background,
+    },
+    loadingContainer: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: spacing.lg,
+      backgroundColor: colors.background,
+      gap: spacing.sm,
+    },
+    loadingText: {
+      fontSize: 14,
+      color: colors.muted,
+    },
+    headerBlock: {
+      marginBottom: spacing.md,
+      gap: 2,
+    },
+    title: {
+      ...typography.headline,
+      color: colors.text,
+    },
+    subtitle: {
+      ...typography.body,
+      color: colors.muted,
+      fontWeight: '600',
+    },
+    sectionHeading: {
+      fontSize: 15,
+      fontWeight: '800',
+      color: colors.text,
+    },
+    modeTabs: {
+      flexDirection: 'row',
+      backgroundColor: colors.surfaceContainer,
+      borderRadius: radii.pill,
+      padding: spacing.xs,
+      marginBottom: spacing.md,
+    },
+    modeTab: {
+      flex: 1,
+      paddingVertical: spacing.sm + 2,
+      alignItems: 'center',
+      borderRadius: radii.pill,
+    },
+    modeTabActive: {
+      backgroundColor: colors.surfaceCard,
+      ...elevation.card,
+    },
+    modeTabText: {
+      fontSize: 14,
+      color: colors.muted,
+      fontWeight: '600',
+    },
+    modeTabTextActive: {
+      color: colors.primary,
+      fontWeight: '800',
+    },
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: radii.xl,
+      padding: spacing.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      gap: spacing.sm,
+      ...elevation.card,
+    },
+    themeCard: {
+      marginTop: spacing.md,
+      backgroundColor: colors.surface,
+      borderRadius: radii.lg,
+      padding: spacing.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      gap: spacing.sm,
+    },
+    accentRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.xs,
+    },
+    accentChip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      paddingHorizontal: spacing.sm + 2,
+      paddingVertical: spacing.xs + 2,
+      borderRadius: radii.pill,
+      borderWidth: 2,
+    },
+    accentDot: {
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+    },
+    accentText: {
+      fontSize: 12,
+      fontWeight: '700',
+    },
+    bottomActions: {
+      marginTop: 'auto',
+      paddingTop: spacing.lg,
+      gap: spacing.sm,
+    },
+    label: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.muted,
+    },
+    emailValue: {
+      fontSize: 17,
+      fontWeight: '800',
+      color: colors.text,
+    },
+    badge: {
+      alignSelf: 'flex-start',
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.xs + 1,
+      borderRadius: radii.pill,
+      fontSize: 12,
+      fontWeight: '700',
+      overflow: 'hidden',
+    },
+    badgeOk: {
+      backgroundColor: colors.tertiaryContainer,
+      color: colors.onTertiaryContainer,
+    },
+    badgeWarn: {
+      backgroundColor: colors.warningContainer,
+      color: colors.onWarningContainer,
+    },
+    inputLabel: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    input: {
+      backgroundColor: colors.surfaceCard,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radii.md,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm + 2,
+      color: colors.text,
+      fontSize: 15,
+    },
+    primaryButton: {
+      backgroundColor: colors.primary,
+      borderRadius: radii.pill,
+      paddingVertical: spacing.md,
+      alignItems: 'center',
+      marginTop: spacing.xs,
+    },
+    buttonDisabled: {
+      opacity: 0.6,
+    },
+    primaryButtonText: {
+      color: colors.onPrimary,
+      fontWeight: '800',
+      fontSize: 15,
+    },
+    secondaryButton: {
+      borderWidth: 1,
+      borderColor: colors.primary,
+      backgroundColor: colors.primaryContainer,
+      borderRadius: radii.pill,
+      paddingVertical: spacing.sm + 2,
+      alignItems: 'center',
+      marginTop: spacing.xs,
+    },
+    secondaryButtonText: {
+      color: colors.onPrimaryContainer,
+      fontWeight: '700',
+      fontSize: 14,
+    },
+    linkButton: {
+      alignItems: 'center',
+      paddingVertical: spacing.xs + 2,
+    },
+    linkText: {
+      color: colors.primary,
+      fontSize: 14,
+      fontWeight: '700',
+    },
+    errorBox: {
+      marginTop: spacing.md,
+      backgroundColor: colors.errorContainer,
+      borderRadius: radii.md,
+      padding: spacing.md,
+    },
+    errorText: {
+      color: colors.onErrorContainer,
+      fontSize: 14,
+      fontWeight: '600',
+    },
+    noticeBox: {
+      marginTop: spacing.md,
+      backgroundColor: colors.tertiaryContainer,
+      borderRadius: radii.md,
+      padding: spacing.md,
+    },
+    noticeText: {
+      color: colors.onTertiaryContainer,
+      fontSize: 14,
+      fontWeight: '600',
+    },
+    dangerOutlineButton: {
+      borderWidth: 1,
+      borderColor: colors.error,
+      borderRadius: radii.pill,
+      paddingVertical: spacing.sm + 2,
+      alignItems: 'center',
+      marginTop: spacing.xs,
+    },
+    dangerOutlineText: {
+      color: colors.error,
+      fontWeight: '700',
+      fontSize: 14,
+    },
+    dangerCard: {
+      marginTop: spacing.xs,
+      borderWidth: 1,
+      borderColor: colors.error,
+      backgroundColor: colors.errorContainer,
+      borderRadius: radii.lg,
+      padding: spacing.md,
+      gap: spacing.sm,
+    },
+    dangerTitle: {
+      fontSize: 15,
+      fontWeight: '800',
+      color: colors.onErrorContainer,
+    },
+    dangerHint: {
+      fontSize: 13,
+      color: colors.onErrorContainer,
+    },
+    dangerActions: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+      marginTop: spacing.xs,
+    },
+    cancelButton: {
+      flex: 1,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surfaceCard,
+      borderRadius: radii.pill,
+      paddingVertical: spacing.sm + 2,
+      alignItems: 'center',
+    },
+    cancelButtonText: {
+      color: colors.text,
+      fontWeight: '700',
+      fontSize: 14,
+    },
+    dangerButton: {
+      flex: 1,
+      backgroundColor: colors.error,
+      borderRadius: radii.pill,
+      paddingVertical: spacing.sm + 2,
+      alignItems: 'center',
+    },
+    dangerButtonText: {
+      color: colors.onPrimary,
+      fontWeight: '800',
+      fontSize: 14,
+    },
+  });
+}

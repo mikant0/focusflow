@@ -1,4 +1,11 @@
-import type { DateKey, Habit } from '../habits/habitLogic';
+import {
+  type DateKey,
+  DEFAULT_WEEKLY_TARGET,
+  type Habit,
+  type HabitAccent,
+  HABIT_NOTE_MAX,
+  normalizeWeeklyTarget,
+} from '../habits/habitLogic';
 import { normalizeTask, type Task } from '../tasks/taskModel';
 import type { FocusSession } from '../timer/sessions';
 import { applyPendingWrites, type SyncOperation, type SyncTargetCollection } from './syncLogic';
@@ -25,6 +32,10 @@ export function toFirestoreHabitPayload(habit: Habit): Record<string, unknown> {
     title: habit.name,
     name: habit.name,
     completions: [...habit.completions],
+    // Varsayılanlar da yazılır; böylece silinen not/renk diğer cihazda eski değerde kalmaz.
+    note: habit.note ?? '',
+    weeklyTarget: habit.weeklyTarget ?? DEFAULT_WEEKLY_TARGET,
+    accent: habit.accent ?? 'teal',
   };
 }
 
@@ -70,6 +81,20 @@ function normalizeCompletions(raw: unknown): DateKey[] {
   return [...unique].sort((a, b) => a.localeCompare(b));
 }
 
+const HABIT_ACCENTS: readonly HabitAccent[] = ['sky', 'emerald', 'amber', 'violet'];
+
+/** İsteğe bağlı alanları okur; boş ya da varsayılan değerler modele eklenmez. */
+function readHabitExtras(data: Record<string, unknown>): Partial<Habit> {
+  const note = typeof data.note === 'string' ? data.note.trim().slice(0, HABIT_NOTE_MAX) : '';
+  const weeklyTarget = normalizeWeeklyTarget(data.weeklyTarget as number | undefined);
+  const accent = HABIT_ACCENTS.find((value) => value === data.accent);
+  return {
+    ...(note ? { note } : {}),
+    ...(weeklyTarget !== DEFAULT_WEEKLY_TARGET ? { weeklyTarget } : {}),
+    ...(accent ? { accent } : {}),
+  };
+}
+
 /** Firestore alışkanlık belgesini uygulama alışkanlık modeline çevirir. */
 export function fromFirestoreHabit(id: string, data: Record<string, unknown>): Habit | null {
   const cleanId = id.trim();
@@ -81,6 +106,7 @@ export function fromFirestoreHabit(id: string, data: Record<string, unknown>): H
     id: cleanId,
     name,
     completions: normalizeCompletions(data.completions),
+    ...readHabitExtras(data),
   };
 }
 

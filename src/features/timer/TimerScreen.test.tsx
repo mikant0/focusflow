@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { AppState, Pressable, Text, type AppStateStatus } from 'react-native';
+import { AppState, Pressable, StyleSheet, Text, type AppStateStatus } from 'react-native';
 
 import type { Task } from '../../shared/task';
+import { ThemeProvider } from '../../shared/ThemeProvider';
 import { FocusTimerProvider, useFocusTimerContext } from './FocusTimerProvider';
 import { cancelTimerEnd, scheduleTimerEnd } from './notifications';
 import { TimerScreen } from './TimerScreen';
@@ -35,9 +36,15 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-function renderScreen(screenTasks: readonly Task[] = tasks) {
+function renderScreen(
+  screenTasks: readonly Task[] = tasks,
+  options?: { initialFocusMinutes?: number; initialBreakMinutes?: number },
+) {
   return render(
-    <FocusTimerProvider>
+    <FocusTimerProvider
+      initialFocusMinutes={options?.initialFocusMinutes}
+      initialBreakMinutes={options?.initialBreakMinutes}
+    >
       <TimerScreen tasks={screenTasks} />
     </FocusTimerProvider>,
   );
@@ -47,12 +54,12 @@ function renderScreen(screenTasks: readonly Task[] = tasks) {
 function TabHarness() {
   const [showTimer, setShowTimer] = useState(true);
   return (
-    <>
+    <FocusTimerProvider initialFocusMinutes={1}>
       {showTimer ? <TimerScreen tasks={tasks} /> : <Text>Başka sekme</Text>}
       <Pressable accessibilityRole="button" onPress={() => setShowTimer((value) => !value)}>
         <Text>Sekme değiştir</Text>
       </Pressable>
-    </>
+    </FocusTimerProvider>
   );
 }
 
@@ -63,19 +70,17 @@ async function advance(ms: number) {
 }
 
 describe('TimerScreen', () => {
-  it('varsayılan 25 dakika ve yalnızca açık görevleri gösterir', async () => {
+  it('varsayılan 25 dakika ve açılır görev menüsünde yalnızca açık görevleri gösterir', async () => {
     await renderScreen();
     expect(screen.getByText('25:00')).toBeTruthy();
     expect(screen.getByText('Rapor yaz')).toBeTruthy();
-    expect(screen.queryByText('Bitmiş iş')).toBeNull();
-  });
 
-  it('geçersiz süreyi reddeder ve uyarı gösterir', async () => {
-    await renderScreen();
-    await fireEvent.changeText(screen.getByLabelText('Süre (dakika)'), '121');
-    await fireEvent.press(screen.getByText('Başlat'));
-    expect(screen.getByText('Süre 1–120 dakika arasında olmalı.')).toBeTruthy();
-    expect(scheduleTimerEnd).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByLabelText('Görev seçimi'));
+    expect(screen.getByText('Kitap oku')).toBeTruthy();
+    expect(screen.queryByText('Bitmiş iş')).toBeNull();
+
+    await fireEvent.press(screen.getByText('Kitap oku'));
+    expect(screen.queryByText('Rapor yaz')).toBeNull();
   });
 
   it('açık görev yoksa odak başlatılamaz', async () => {
@@ -86,9 +91,9 @@ describe('TimerScreen', () => {
   });
 
   it('başlat, duraklat, devam ve bitişte oturumu seçilen göreve ekler', async () => {
-    await renderScreen();
+    await renderScreen(tasks, { initialFocusMinutes: 2 });
+    await fireEvent.press(screen.getByLabelText('Görev seçimi'));
     await fireEvent.press(screen.getByText('Kitap oku'));
-    await fireEvent.changeText(screen.getByLabelText('Süre (dakika)'), '2');
     await fireEvent.press(screen.getByText('Başlat'));
 
     expect(screen.getByText('Odak: Kitap oku')).toBeTruthy();
@@ -133,17 +138,27 @@ describe('TimerScreen', () => {
     expect(screen.getByText('15:00')).toBeTruthy();
   });
 
-  it('odak bitince mola başlatılır, mola bitince yeni oturuma dönülür', async () => {
-    await renderScreen();
-    await fireEvent.changeText(screen.getByLabelText('Süre (dakika)'), '1');
+  it('odak bitince mola otomatik başlamaz, Başlat deyince başlar ve bitince yeni oturuma dönülür', async () => {
+    await renderScreen(tasks, { initialFocusMinutes: 1, initialBreakMinutes: 10 });
     await fireEvent.press(screen.getByText('Başlat'));
     await advance(MIN);
 
-    await fireEvent.press(screen.getByText('Mola başlat (5 dk)'));
+    const callsBeforeBreak = jest.mocked(scheduleTimerEnd).mock.calls.length;
+    await fireEvent.press(screen.getByText('Mola başlat (10 dk)'));
     expect(screen.getByText('Mola')).toBeTruthy();
+    expect(screen.getByText('10:00')).toBeTruthy();
+    expect(screen.getByText('01:00')).toBeTruthy();
+    expect(screen.getByText('Odak Oturumu')).toBeTruthy();
+    expect(scheduleTimerEnd).toHaveBeenCalledTimes(callsBeforeBreak);
+
+    // Otomatik başlamadığı için zaman geçse de 10:00 sabit kalır
+    await advance(5 * MIN);
+    expect(screen.getByText('10:00')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Başlat'));
     expect(scheduleTimerEnd).toHaveBeenLastCalledWith(expect.any(Number), 'break');
 
-    await advance(5 * MIN);
+    await advance(10 * MIN);
     expect(screen.getByText('Mola bitti')).toBeTruthy();
     expect(screen.getByText('Tamamlanan oturum: 1')).toBeTruthy();
 
@@ -152,29 +167,23 @@ describe('TimerScreen', () => {
   });
 
   it('sekme değişip ekran kapanınca sayaç ve oturumlar korunur', async () => {
-    await render(
-      <FocusTimerProvider>
-        <TabHarness />
-      </FocusTimerProvider>,
-    );
-    await fireEvent.changeText(screen.getByLabelText('Süre (dakika)'), '1');
+    await render(<TabHarness />);
     await fireEvent.press(screen.getByText('Başlat'));
     await advance(MIN);
     expect(screen.getByText('Tamamlanan oturum: 1')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Yeni oturum'));
-    await fireEvent.changeText(screen.getByLabelText('Süre (dakika)'), '25');
     await fireEvent.press(screen.getByText('Başlat'));
-    await advance(5 * MIN);
+    await advance(20_000);
 
     // Odak ekranı kapanır (Görevler sekmesine geçiş gibi), arada süre akmaya devam eder.
     const cancelsBefore = jest.mocked(cancelTimerEnd).mock.calls.length;
     await fireEvent.press(screen.getByText('Sekme değiştir'));
     expect(screen.queryByText('Odak zamanlayıcı')).toBeNull();
-    await advance(5 * MIN);
+    await advance(20_000);
 
     await fireEvent.press(screen.getByText('Sekme değiştir'));
-    expect(screen.getByText('15:00')).toBeTruthy();
+    expect(screen.getByText('00:20')).toBeTruthy();
     expect(screen.getByText('Duraklat')).toBeTruthy();
     expect(screen.getByText('Tamamlanan oturum: 1')).toBeTruthy();
     // Sekme değişimi planlanmış bildirimi silmez; bildirim ile uygulamadaki oturum tutarlı kalır.
@@ -188,5 +197,35 @@ describe('TimerScreen', () => {
     }
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     await expect(render(<Orphan />)).rejects.toThrow('FocusTimerProvider içinde kullanılmalı');
+  });
+
+  it('Tomato sıradaki mola, overlay görev menüsü ve hızlı mola geçişlerini gösterir', async () => {
+    await render(
+      <ThemeProvider initialMode="dark">
+        <FocusTimerProvider initialFocusMinutes={50} initialBreakMinutes={10}>
+          <TimerScreen tasks={tasks} />
+        </FocusTimerProvider>
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText('50:00')).toBeTruthy();
+    expect(screen.getByText('Sıradaki')).toBeTruthy();
+    expect(screen.getByText('10:00')).toBeTruthy();
+    expect(screen.getByText('Kısa Mola')).toBeTruthy();
+
+    // Açılır menü zamanlayıcıyı aşağı itmemek için absolute yerleşimde açılmalı
+    await fireEvent.press(screen.getByLabelText('Görev seçimi'));
+    const menu = screen.getByTestId('timer-task-dropdown-menu');
+    expect(StyleSheet.flatten(menu.props.style)).toMatchObject({ position: 'absolute' });
+    await fireEvent.press(screen.getByText('Kitap oku'));
+
+    // Sağdaki atlama düğmesiyle doğrudan molaya geçip odağa dönebilmeli
+    await fireEvent.press(screen.getByLabelText('Molaya geç'));
+    expect(screen.getByText('Mola')).toBeTruthy();
+    expect(screen.getByText('50:00')).toBeTruthy();
+    expect(screen.getByText('Odak Oturumu')).toBeTruthy();
+
+    await fireEvent.press(screen.getByLabelText('Odağa dön'));
+    expect(screen.getByText('Başlat')).toBeTruthy();
   });
 });

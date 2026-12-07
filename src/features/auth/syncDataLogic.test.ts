@@ -42,6 +42,9 @@ describe('syncDataLogic (FR-06)', () => {
       title: '2 litre su iç',
       name: '2 litre su iç',
       completions: ['2026-12-04', '2026-12-05'],
+      note: '',
+      weeklyTarget: 7,
+      accent: 'teal',
     });
 
     expect(
@@ -132,3 +135,23 @@ describe('syncDataLogic (FR-06)', () => {
     ]);
   });
 });
+
+describe('alışkanlığın isteğe bağlı alanları', () => {
+  it('not, haftalık hedef ve renk eşitlemede korunur', () => {
+    const habit = {
+      id: 'h1',
+      name: 'Su iç',
+      completions: [],
+      note: '2 litre',
+      weeklyTarget: 5,
+      accent: 'sky' as const,
+    };
+    expect(fromFirestoreHabit('h1', toFirestoreHabitPayload(habit))).toEqual(habit);
+  });
+
+  it('varsayılan değerler modele eklenmez', () => {
+    const habit = { id: 'h2', name: 'Yürü', completions: [] };
+    expect(fromFirestoreHabit('h2', toFirestoreHabitPayload(habit))).toEqual(habit);
+  });
+});
+
