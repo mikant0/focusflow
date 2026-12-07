@@ -1,15 +1,23 @@
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, spacing } from '../../shared/theme';
+import { SyncStatusBanner, useOptionalSync } from '../auth';
 import { TaskForm } from './TaskForm';
 import { TaskRow } from './TaskRow';
 import { useTasks } from './useTasks';
 
 export function TasksScreen() {
+  const sync = useOptionalSync();
   const { tasks, loaded, add, update, remove, toggle, cycleStatus, undoMessage, undoLast } =
     useTasks();
 
   const doneCount = tasks.filter((task) => task.done).length;
+  const syncBanner =
+    sync?.snapshot && sync.snapshot.state !== 'synced' ? (
+      <View style={styles.syncBanner}>
+        <SyncStatusBanner snapshot={sync.snapshot} onRetry={() => void sync.retrySync()} />
+      </View>
+    ) : null;
 
   return (
     <View style={styles.container}>
@@ -17,6 +25,7 @@ export function TasksScreen() {
       <Text style={styles.summary}>
         {doneCount} / {tasks.length} tamamlandı
       </Text>
+      {syncBanner}
 
       <TaskForm mode="add" onSubmit={add} />
 
@@ -61,6 +70,7 @@ const styles = StyleSheet.create({
   },
   heading: { fontSize: 24, fontWeight: '700', color: colors.text },
   summary: { fontSize: 14, color: colors.muted, marginBottom: spacing.md },
+  syncBanner: { marginBottom: spacing.sm },
   list: { marginTop: spacing.sm },
   empty: { color: colors.muted, textAlign: 'center', marginTop: spacing.xl },
   undoBar: {

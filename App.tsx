@@ -2,7 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AuthScreen } from './src/features/auth';
+import { AuthScreen, SyncProvider } from './src/features/auth';
 import { HabitsScreen } from './src/features/habits';
 import { StatsScreen } from './src/features/stats';
 import { TasksScreen } from './src/features/tasks';
@@ -20,12 +20,14 @@ const tabs = [
 
 type TabKey = (typeof tabs)[number]['key'];
 
-// Zamanlayıcı sekme değişince sıfırlanmasın diye durumu ekranların dışında tutulur (FR-03).
+// Zamanlayıcı ve eşitleme sağlayıcıları sekme değişince sıfırlanmasın diye en dışta tutulur (FR-03, FR-06).
 export default function App() {
   return (
-    <FocusTimerProvider>
-      <AppTabs />
-    </FocusTimerProvider>
+    <SyncProvider>
+      <FocusTimerProvider>
+        <AppTabs />
+      </FocusTimerProvider>
+    </SyncProvider>
   );
 }
 

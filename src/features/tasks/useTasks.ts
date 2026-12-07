@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { useOptionalSync } from '../auth/SyncProvider';
 import {
   addTask,
   nextStatus,
@@ -15,38 +16,58 @@ import { loadTasks, saveTasks } from './taskStorage';
 /** "Geri al" çubuğunun ekranda kalma süresi. */
 export const UNDO_TIMEOUT_MS = 5000;
 
-type UndoState = { message: string; previous: Task[] };
+type UndoState = { message: string; previous: Task[]; forSynced: boolean };
+
+function resolveTaskState(
+  sync: ReturnType<typeof useOptionalSync>,
+  localTasks: Task[],
+  localLoaded: boolean,
+  undo: UndoState | null
+) {
+  const isSynced = Boolean(sync?.uid);
+  return {
+    isSynced,
+    tasks: isSynced ? (sync?.tasks ?? []) : localTasks,
+    loaded: isSynced ? Boolean(sync?.tasksLoaded) : localLoaded,
+    activeUndo: undo && undo.forSynced === isSynced ? undo : null,
+  };
+}
 
 /**
- * Görev listesini cihazdan yükler, her değişiklikte kaydeder ve
- * ekleme/düzenleme/silme işlemlerini geri almayı sağlar.
+ * Görev listesini oturum yokken cihazdan yükler ve kaydeder,
+ * oturum açıkken users/{uid}/tasks ile eşitler (FR-02, FR-06).
  * add/update: hata varsa mesajı, başarılıysa null döner.
  */
 export function useTasks() {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const sync = useOptionalSync();
+  const [localTasks, setLocalTasks] = useState<Task[]>([]);
+  const [localLoaded, setLocalLoaded] = useState(false);
   const [undo, setUndo] = useState<UndoState | null>(null);
+  const { isSynced, tasks, loaded, activeUndo } = resolveTaskState(sync, localTasks, localLoaded, undo);
 
   useEffect(() => {
+    if (isSynced) {
+      return undefined;
+    }
     let active = true;
     void loadTasks()
       .catch(() => [])
       .then((stored) => {
         if (active) {
-          setTasks(stored);
-          setLoaded(true);
+          setLocalTasks(stored);
+          setLocalLoaded(true);
         }
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [isSynced]);
 
   useEffect(() => {
-    if (loaded) {
-      saveTasks(tasks).catch(() => undefined);
+    if (!isSynced && localLoaded) {
+      saveTasks(localTasks).catch(() => undefined);
     }
-  }, [tasks, loaded]);
+  }, [isSynced, localTasks, localLoaded]);
 
   useEffect(() => {
     if (!undo) return;
@@ -56,8 +77,12 @@ export function useTasks() {
 
   /** Yeni listeyi uygular; mesaj verilirse önceki listeyi geri almak için saklar. */
   const commit = (next: Task[], undoMessage?: string) => {
-    setUndo(undoMessage ? { message: undoMessage, previous: tasks } : null);
-    setTasks(next);
+    setUndo(undoMessage ? { message: undoMessage, previous: tasks, forSynced: isSynced } : null);
+    if (sync?.uid) {
+      sync.commitTasks(tasks, next);
+      return;
+    }
+    setLocalTasks(next);
   };
 
   const add = (input: TaskInput): string | null => {
@@ -79,8 +104,12 @@ export function useTasks() {
   const cycleStatus = (task: Task) => commit(setTaskStatus(tasks, task.id, nextStatus(task.status)));
 
   const undoLast = () => {
-    if (!undo) return;
-    setTasks(undo.previous);
+    if (!activeUndo) return;
+    if (isSynced && sync) {
+      sync.commitTasks(tasks, activeUndo.previous);
+    } else {
+      setLocalTasks(activeUndo.previous);
+    }
     setUndo(null);
   };
 
@@ -92,7 +121,7 @@ export function useTasks() {
     remove,
     toggle,
     cycleStatus,
-    undoMessage: undo?.message ?? null,
+    undoMessage: activeUndo?.message ?? null,
     undoLast,
   };
 }

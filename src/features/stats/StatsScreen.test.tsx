@@ -5,7 +5,10 @@ import { useFocusTimerContext } from '../timer/FocusTimerProvider';
 import { StatsScreen, WeeklySummaryView } from './StatsScreen';
 import { buildWeeklySummary } from './statsLogic';
 
-jest.mock('../tasks/taskStorage', () => ({ loadTasks: jest.fn() }));
+jest.mock('../tasks/taskStorage', () => ({
+  loadTasks: jest.fn(),
+  saveTasks: jest.fn(() => Promise.resolve()),
+}));
 jest.mock('../timer/FocusTimerProvider', () => ({ useFocusTimerContext: jest.fn() }));
 
 const MIN = 60_000;

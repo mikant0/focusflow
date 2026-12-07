@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { colors, spacing } from '../../shared/theme';
-import { loadTasks } from '../tasks/taskStorage';
+import { useTasks } from '../tasks/useTasks';
 import { useFocusTimerContext } from '../timer/FocusTimerProvider';
-import { buildWeeklySummary, formatDuration, type TaskRecord, type WeeklySummary } from './statsLogic';
+import { buildWeeklySummary, formatDuration, type WeeklySummary } from './statsLogic';
 
 const DAY_LABELS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
@@ -58,22 +57,8 @@ export function WeeklySummaryView({ summary }: { summary: WeeklySummary }) {
 
 export function StatsScreen() {
   const { sessions } = useFocusTimerContext();
-  const [tasks, setTasks] = useState<TaskRecord[]>([]);
-
-  // Sekme her açıldığında yeniden yüklenir; görev ekranında yapılan değişiklikler görünür.
-  useEffect(() => {
-    let active = true;
-    void loadTasks()
-      .catch(() => [])
-      .then((stored) => {
-        if (active) {
-          setTasks(stored);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  // useTasks, giriş yoksa cihazdaki, giriş varsa eşitlenen görevleri verir (FR-06).
+  const { tasks } = useTasks();
 
   return <WeeklySummaryView summary={buildWeeklySummary(sessions, tasks, new Date())} />;
 }
