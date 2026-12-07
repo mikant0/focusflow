@@ -1,5 +1,5 @@
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import {
   triggerSmoothLayout,
@@ -16,6 +16,7 @@ import {
   type ThemeElevation,
   typography,
 } from '../../shared/theme';
+import { SyncStatusBanner, useOptionalSync } from '../auth';
 import { type HabitCardPalette, HabitEditModal } from './HabitEditModal';
 import {
   buildCalendarWeeks,
@@ -42,6 +43,19 @@ type Props = {
 const WEEK_COUNT = 6;
 const DEFAULT_DAY_WIDTH = 42;
 const defaultNow = () => new Date();
+
+/** Eşitleme beklemede ya da hatalıysa uyarı gösterir. */
+function HabitsSyncBanner({ style }: { style: StyleProp<ViewStyle> }) {
+  const sync = useOptionalSync();
+  if (!sync?.snapshot || sync.snapshot.state === 'synced') {
+    return null;
+  }
+  return (
+    <View style={style}>
+      <SyncStatusBanner snapshot={sync.snapshot} onRetry={() => void sync.retrySync()} />
+    </View>
+  );
+}
 
 export function HabitsScreen({ now, initialHabits }: Props) {
   const { colors, elevation } = useAppTheme();
@@ -88,6 +102,8 @@ export function HabitsScreen({ now, initialHabits }: Props) {
           {doneTodayCount}/{habits.length} Bugün Tamamlananlar
         </Text>
       </View>
+
+      <HabitsSyncBanner style={styles.syncBanner} />
 
       <View style={styles.formCard}>
         <View style={styles.form}>
@@ -672,6 +688,7 @@ function createStyles(colors: ThemeColors, elevation: ThemeElevation) {
     header: { marginBottom: spacing.md, gap: 2 },
     title: { ...typography.headline, color: colors.text },
     subtitle: { ...typography.body, color: colors.muted, fontWeight: '600' },
+    syncBanner: { marginBottom: spacing.sm },
     formCard: {
       backgroundColor: colors.surfaceCard,
       borderRadius: radii.lg,

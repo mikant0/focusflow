@@ -33,3 +33,7 @@
 
 - Görevler modülü birleşince `TimerScreen`'e `tasks` olarak gerçek görev listesi verilecek.
 - Oturumlar şimdilik bellekte; Firestore'a `users/{uid}/sessions/{sessionId}` olarak yazma Enes'in veri katmanıyla eklenecek.
+
+## Isınma (#1)
+
+- İlker Tiryaki ortamı kurdu, `npm run check` yerelde geçti (2026-12-01).

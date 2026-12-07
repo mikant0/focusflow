@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 
-import { AuthScreen } from './src/features/auth';
+import { AuthScreen, SyncProvider } from './src/features/auth';
 import { HabitsProvider, HabitsScreen } from './src/features/habits';
 import { StatsScreen } from './src/features/stats';
 import { TasksScreen } from './src/features/tasks';
@@ -45,15 +45,17 @@ type TabKey = (typeof tabs)[number]['key'];
 const TOP_INSET =
   Platform.OS === 'android' ? (RNStatusBar.currentHeight ?? spacing.lg) + spacing.xs : spacing.xl;
 
-// Zamanlayıcı ve alışkanlıklar sekme değişince sıfırlanmasın diye durumları ekranların dışında tutulur.
+// Zamanlayıcı, eşitleme ve alışkanlık sağlayıcıları sekme değişince sıfırlanmasın diye en dışta tutulur.
 export default function App() {
   return (
     <ThemeProvider>
-      <FocusTimerProvider>
-        <HabitsProvider>
-          <AppTabs />
-        </HabitsProvider>
-      </FocusTimerProvider>
+      <SyncProvider>
+        <FocusTimerProvider>
+          <HabitsProvider>
+            <AppTabs />
+          </HabitsProvider>
+        </FocusTimerProvider>
+      </SyncProvider>
     </ThemeProvider>
   );
 }

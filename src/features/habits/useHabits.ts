@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 
+import { useOptionalSync } from '../auth/SyncProvider';
 import {
   createHabit,
   type DateKey,
@@ -21,41 +22,91 @@ function generateId(): string {
 
 export type AddResult = { ok: true } | { ok: false; error: string };
 
+function resolveDisplayedHabits(
+  sync: ReturnType<typeof useOptionalSync>,
+  initial: Habit[] | undefined,
+  localHabits: Habit[]
+): Habit[] {
+  if (sync?.uid) {
+    return sync.habits ?? [];
+  }
+  if (sync && initial === undefined) {
+    return sync.localHabits;
+  }
+  return localHabits;
+}
+
 /**
  * Alışkanlık listesinin durumu. Saat dışarıdan verilebilir (testler için).
- *
- * Not: Kalıcılık (Firestore / cihaz depolaması) Enes'in veri modeli ve
- * ADR-0005 kararı netleşince bu hook'a bağlanacak; şu an veriler bellekte tutulur.
+ * Oturum açıkken users/{uid}/habits ile eşitlenir; oturum yokken cihazda yerel kalır.
  */
-export function useHabits(now: () => Date = () => new Date(), initial: Habit[] = []) {
-  const [habits, setHabits] = useState<Habit[]>(initial);
+export function useHabits(now: () => Date = () => new Date(), initial?: Habit[]) {
+  const sync = useOptionalSync();
+  const isSynced = Boolean(sync?.uid);
+  const useProviderLocal = Boolean(sync && !isSynced && initial === undefined);
 
-  const addHabit = useCallback((rawName: string): AddResult => {
-    const result = validateHabitName(rawName);
-    if (!result.ok) {
-      return result;
-    }
-    setHabits((list) => [...list, createHabit(generateId(), result.value)]);
-    return { ok: true };
-  }, []);
+  const [localHabits, setLocalHabits] = useState<Habit[]>(initial ?? []);
+  const habits = resolveDisplayedHabits(sync, initial, localHabits);
 
-  const update = useCallback((id: string, change: (habit: Habit) => Habit) => {
-    setHabits((list) => list.map((habit) => (habit.id === id ? change(habit) : habit)));
-  }, []);
+  const applyChange = useCallback(
+    (transform: (list: Habit[]) => Habit[]) => {
+      if (isSynced && sync) {
+        const next = transform(habits);
+        if (next !== habits) {
+          sync.commitHabits(habits, next);
+        }
+        return;
+      }
+      if (useProviderLocal && sync) {
+        sync.setLocalHabits(transform);
+        return;
+      }
+      setLocalHabits(transform);
+    },
+    [isSynced, useProviderLocal, sync, habits]
+  );
+
+  const addHabit = useCallback(
+    (rawName: string): AddResult => {
+      const result = validateHabitName(rawName);
+      if (!result.ok) {
+        return result;
+      }
+      applyChange((list) => [...list, createHabit(generateId(), result.value)]);
+      return { ok: true };
+    },
+    [applyChange]
+  );
+
+  const update = useCallback(
+    (id: string, change: (habit: Habit) => { habit: Habit; changed: boolean }) => {
+      applyChange((list) => {
+        let dirty = false;
+        const next = list.map((habit) => {
+          if (habit.id !== id) return habit;
+          const result = change(habit);
+          if (result.changed) dirty = true;
+          return result.habit;
+        });
+        return dirty ? next : list;
+      });
+    },
+    [applyChange]
+  );
 
   const markToday = useCallback(
-    (id: string) => update(id, (habit) => markDone(habit, now()).habit),
-    [now, update],
+    (id: string) => update(id, (habit) => markDone(habit, now())),
+    [now, update]
   );
 
   const undoToday = useCallback(
-    (id: string) => update(id, (habit) => unmarkToday(habit, now()).habit),
-    [now, update],
+    (id: string) => update(id, (habit) => unmarkToday(habit, now())),
+    [now, update]
   );
 
   const toggleDay = useCallback(
     (id: string, day: DateKey) =>
-      update(id, (habit) => toggleCompletionOn(habit, day, toDateKey(now())).habit),
+      update(id, (habit) => toggleCompletionOn(habit, day, toDateKey(now()))),
     [now, update],
   );
 
@@ -69,15 +120,18 @@ export function useHabits(now: () => Date = () => new Date(), initial: Habit[] =
       if (!checked.ok) {
         return checked;
       }
-      setHabits((list) => list.map((habit) => (habit.id === id ? checked.habit : habit)));
+      applyChange((list) => list.map((habit) => (habit.id === id ? checked.habit : habit)));
       return { ok: true };
     },
-    [habits],
+    [habits, applyChange],
   );
 
-  const removeHabit = useCallback((id: string) => {
-    setHabits((list) => list.filter((habit) => habit.id !== id));
-  }, []);
+  const removeHabit = useCallback(
+    (id: string) => {
+      applyChange((list) => list.filter((habit) => habit.id !== id));
+    },
+    [applyChange]
+  );
 
   return { habits, addHabit, markToday, undoToday, toggleDay, editHabit, removeHabit };
 }

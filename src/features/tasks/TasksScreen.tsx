@@ -11,6 +11,7 @@ import {
   type ThemeElevation,
   typography,
 } from '../../shared/theme';
+import { SyncStatusBanner, useOptionalSync } from '../auth';
 import { TaskForm } from './TaskForm';
 import { TaskRow } from './TaskRow';
 import { useTasks } from './useTasks';
@@ -18,10 +19,17 @@ import { useTasks } from './useTasks';
 export function TasksScreen() {
   const { colors, elevation } = useAppTheme();
   const styles = useMemo(() => createStyles(colors, elevation), [colors, elevation]);
+  const sync = useOptionalSync();
   const { tasks, loaded, add, update, remove, toggle, cycleStatus, undoMessage, undoLast } =
     useTasks();
 
   const doneCount = tasks.filter((task) => task.done).length;
+  const syncBanner =
+    sync?.snapshot && sync.snapshot.state !== 'synced' ? (
+      <View style={styles.syncBanner}>
+        <SyncStatusBanner snapshot={sync.snapshot} onRetry={() => void sync.retrySync()} />
+      </View>
+    ) : null;
 
   return (
     <View style={styles.container}>
@@ -33,6 +41,7 @@ export function TasksScreen() {
           </Text>
         </View>
       </View>
+      {syncBanner}
 
       <View style={styles.formCard}>
         <TaskForm
@@ -146,6 +155,7 @@ function createStyles(colors: ThemeColors, elevation: ThemeElevation) {
       borderWidth: 1,
       borderColor: colors.border,
     },
+    syncBanner: { marginBottom: spacing.sm },
     list: { marginTop: spacing.md },
     listContent: { gap: spacing.sm, paddingBottom: 108 },
     emptyCard: {

@@ -25,6 +25,9 @@ import {
 } from '../../shared/theme';
 import { type AuthMode, type AuthUser, PASSWORD_MIN_LENGTH } from './authLogic';
 import { type AuthGateway } from './authService';
+import { type SyncSnapshot } from './syncLogic';
+import { useOptionalSync } from './SyncProvider';
+import { SyncStatusBanner } from './SyncStatusBanner';
 import { TimerSettingsCard } from './TimerSettingsCard';
 import { useAuth } from './useAuth';
 
@@ -232,6 +235,8 @@ type SignedInViewProps = {
   submitting: boolean;
   error: string | null;
   notice: string | null;
+  syncSnapshot: SyncSnapshot | null;
+  onRetrySync: () => void;
   onResendVerification: () => void;
   onSignOut: () => void;
   onDeleteAccount: (password?: string) => void;
@@ -245,6 +250,8 @@ function SignedInView({
   submitting,
   error,
   notice,
+  syncSnapshot,
+  onRetrySync,
   onResendVerification,
   onSignOut,
   onDeleteAccount,
@@ -256,6 +263,7 @@ function SignedInView({
         <Text style={styles.title}>Ayarlar</Text>
         <Text style={styles.subtitle}>Hesap, zamanlayıcı ve görünüm tercihleri</Text>
       </View>
+      {syncSnapshot ? <SyncStatusBanner snapshot={syncSnapshot} onRetry={onRetrySync} /> : null}
 
       <View style={styles.card}>
         <Text style={styles.sectionHeading}>Hesap</Text>
@@ -457,6 +465,7 @@ function AuthFormView({
 
 /** FR-01 Hesap ekranı: kayıt, giriş, çıkış, şifre sıfırlama ve hesap silme. */
 export function AuthScreen({ gateway }: Props) {
+  const sync = useOptionalSync();
   const { colors, elevation } = useAppTheme();
   const styles = useMemo(() => createStyles(colors, elevation), [colors, elevation]);
   const {
@@ -496,6 +505,10 @@ export function AuthScreen({ gateway }: Props) {
         submitting={submitting}
         error={error}
         notice={notice}
+        syncSnapshot={sync?.snapshot ?? null}
+        onRetrySync={() => {
+          void sync?.retrySync();
+        }}
         onResendVerification={() => {
           void resendVerification();
         }}
@@ -503,7 +516,12 @@ export function AuthScreen({ gateway }: Props) {
           void signOut();
         }}
         onDeleteAccount={(currentPassword) => {
-          void deleteAccount(currentPassword);
+          void (async () => {
+            const result = await deleteAccount(currentPassword);
+            if (result.ok) {
+              await sync?.clearLocalSync();
+            }
+          })();
         }}
         onClearFeedback={clearFeedback}
       />
