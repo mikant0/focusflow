@@ -7,6 +7,7 @@ import { AppState } from 'react-native';
 
 import { useOptionalSync } from '../auth/SyncProvider';
 import { cancelTimerEnd, scheduleTimerEnd } from './notifications';
+import { loadSessions, mergeSessions, saveSessions } from './sessionStorage';
 import { addSession, createSessionId, toCompletedSession, type FocusSession } from './sessions';
 import {
   IDLE,
@@ -88,6 +89,56 @@ export function useFocusTimer() {
       setModel((prev) => ({ ...prev, sessions: [] }));
     }
   }, [sync?.uid, sync]);
+
+  // Giriş yokken: cihazdaki oturumları yükle, yükleme bitmeden tamamlananları da koru (FR-04).
+  const [storageLoaded, setStorageLoaded] = useState(false);
+  useEffect(() => {
+    if (isSynced) {
+      return undefined;
+    }
+    let active = true;
+    void loadSessions()
+      .catch(() => [])
+      .then((stored) => {
+        if (active) {
+          setModel((prev) => ({ ...prev, sessions: mergeSessions(stored, prev.sessions) }));
+          setStorageLoaded(true);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isSynced]);
+
+  // Giriş yokken oturum listesi her değiştiğinde cihaza yaz; uygulama kapanınca kaybolmasın.
+  useEffect(() => {
+    if (!isSynced && storageLoaded) {
+      saveSessions(localSessions).catch(() => undefined);
+    }
+  }, [isSynced, storageLoaded, localSessions]);
+
+  // Giriş yapılınca cihazda kalmış oturumları hesaba aktar ve cihazdan sil.
+  const syncUid = sync?.uid ?? null;
+  const pushSession = sync?.pushSession;
+  useEffect(() => {
+    if (!syncUid || !pushSession) {
+      return undefined;
+    }
+    let active = true;
+    void loadSessions()
+      .catch(() => [])
+      .then((stored) => {
+        if (!active || stored.length === 0) {
+          return undefined;
+        }
+        stored.forEach((session) => pushSession(session));
+        return saveSessions([]);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [syncUid, pushSession]);
 
   const sessions = isSynced ? (sync?.sessions ?? []) : localSessions;
 
