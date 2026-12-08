@@ -11,7 +11,10 @@ import {
   type ThemeElevation,
   typography,
 } from '../../shared/theme';
+import { useAppNavigation } from '../../shared/navigation';
 import { SyncStatusBanner, useOptionalSync } from '../auth';
+import { useOptionalFocusTimer } from '../timer/FocusTimerProvider';
+import { focusTotalsByTask } from './focusTotals';
 import { TaskForm } from './TaskForm';
 import { TaskRow } from './TaskRow';
 import { useTasks } from './useTasks';
@@ -22,6 +25,11 @@ export function TasksScreen() {
   const sync = useOptionalSync();
   const { tasks, loaded, add, update, remove, toggle, cycleStatus, undoMessage, undoLast } =
     useTasks();
+  // Görev başına toplam odak süresi İlker'in zamanlayıcısının oturum kayıtlarından gelir.
+  const sessions = useOptionalFocusTimer()?.sessions;
+  const focusTotals = useMemo(() => focusTotalsByTask(sessions ?? []), [sessions]);
+  const navigation = useAppNavigation();
+  const startFocus = navigation ? (taskId: string) => navigation.openFocus(taskId) : undefined;
 
   const doneCount = tasks.filter((task) => task.done).length;
   const syncBanner =
@@ -77,6 +85,8 @@ export function TasksScreen() {
               triggerSmoothLayout();
               return update(id, input);
             }}
+            focusMs={focusTotals.get(item.id) ?? 0}
+            onStartFocus={startFocus}
           />
         )}
         ListEmptyComponent={

@@ -21,6 +21,7 @@ import {
 } from '../../shared/theme';
 import { type FocusTimerContextValue, useFocusTimerContext } from './FocusTimerProvider';
 import { totalFocusMs } from './sessions';
+import { useFocusRequest } from './useFocusRequest';
 
 type Props = {
   /** Görev listesi; Esra'nın görev modülü birleşene kadar örnek görevler kullanılır. */
@@ -269,7 +270,8 @@ function TimerView({ tasks }: { tasks: readonly Task[] }) {
   const styles = useMemo(() => createStyles(colors, elevation), [colors, elevation]);
   const timer = useFocusTimerContext();
   const openTasks = tasks.filter((task) => !task.done);
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(openTasks[0]?.id ?? null);
+  // Görevler ekranındaki "Odağa başla" kısayolundan gelindiyse o görev seçili açılır.
+  const [selectedTaskId, setSelectedTaskId] = useFocusRequest(openTasks);
   const [error, setError] = useState<string | null>(null);
 
   const { state, focusMinutes, breakMinutes } = timer;

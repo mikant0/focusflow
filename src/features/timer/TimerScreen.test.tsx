@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 import { AppState, Pressable, StyleSheet, Text, type AppStateStatus } from 'react-native';
 
+import { AppNavigationContext } from '../../shared/navigation';
 import type { Task } from '../../shared/task';
 import { TASKS_STORAGE_KEY } from '../tasks/taskStorage';
 import { ThemeProvider } from '../../shared/ThemeProvider';
@@ -85,6 +86,25 @@ describe('TimerScreen', () => {
 
     await fireEvent.press(screen.getByText('Kitap oku'));
     expect(screen.queryByText('Rapor yaz')).toBeNull();
+  });
+
+  it('Görevler ekranındaki "Odağa başla" kısayolundan gelince o görev seçili açılır', async () => {
+    const clearFocusRequest = jest.fn();
+    await render(
+      <AppNavigationContext.Provider
+        value={{ focusTaskId: 't2', openFocus: jest.fn(), clearFocusRequest }}
+      >
+        <FocusTimerProvider>
+          <TimerScreen tasks={tasks} />
+        </FocusTimerProvider>
+      </AppNavigationContext.Provider>,
+    );
+    expect(screen.getByText('Kitap oku')).toBeTruthy();
+    expect(screen.queryByText('Rapor yaz')).toBeNull();
+    expect(clearFocusRequest).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(screen.getByText('Başlat'));
+    expect(screen.getByText('Odak: Kitap oku')).toBeTruthy();
   });
 
   it('açık görev yoksa odak başlatılamaz', async () => {
