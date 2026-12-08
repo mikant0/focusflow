@@ -20,6 +20,7 @@
 | `useFocusTimer.ts` | Mantığı ekrana bağlayan hook: saat güncellemesi, arka plandan dönüş, bildirim. |
 | `FocusTimerProvider.tsx` | Zamanlayıcı durumunu ekrandan bağımsız tutar; `App.tsx` en dışta sarmalar. Sekme değişince TimerScreen kapansa da oturum ve sayaç korunur. |
 | `TimerScreen.tsx` | Ekran: görev seçimi (`useTasks` ile gerçek görev listesi), süre girişi, sayaç ve düğmeler. |
+| `sessionStorage.ts` | Giriş yokken tamamlanan oturumları cihazda (AsyncStorage, `focusflow/sessions/v1`) saklar; bozuk/tekrarlı kayıtları ayıklar. |
 
 ## Testler
 
@@ -28,9 +29,17 @@
 - **FR-04** göreve bağlama, iptalin eklenmemesi, aynı oturumun bir kez eklenmesi → `sessions.test.ts`
 - Sekme değişince (ekran kapanıp açılınca) sayaç ve oturumların korunması → `TimerScreen.test.tsx`
 
+## Oturumların saklanması
+
+- **Giriş yokken:** tamamlanan oturumlar cihazda (AsyncStorage) saklanır; uygulama kapanıp açılınca geri yüklenir.
+- **Giriş yapılınca:** oturumlar `users/{uid}/sessions/{sessionId}` olarak eşitlenir. Cihazda kalmış oturumlar hesaba bir kez aktarılır ve cihazdan silinir.
+- **Çıkış yapılınca:** hesabın oturumları cihazda tutulmaz.
+
 ## Sonraki adımlar
 
-- Giriş yapılınca oturumlar `users/{uid}/sessions/{sessionId}` olarak eşitlenir; giriş yoksa yalnızca bellekte durur.
+- Çalışan (henüz bitmemiş) oturum uygulama tamamen kapatılınca kaybolur; yalnızca tamamlanan oturumlar saklanır. Gerekirse `endsAt` ile çalışan oturum da saklanabilir.
+- Görevler ekranındaki "Odağa başla" kısayolu (#44) birleşince zamanlayıcı seçili görevle açılacak.
+- Gerçek cihazda 25 dk oturum sapma ölçümü (NFR-01, T10) yapılacak.
 
 ## Isınma (#1)
 

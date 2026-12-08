@@ -24,7 +24,9 @@ const tasks = [
 
 let appStateListener: ((state: AppStateStatus) => void) | undefined;
 
-beforeEach(() => {
+beforeEach(async () => {
+  // Oturumlar artık cihazda saklanıyor; testler birbirinin kaydını görmesin.
+  await AsyncStorage.clear();
   jest.useFakeTimers({ now: 1_700_000_000_000 });
   jest.clearAllMocks();
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
@@ -256,5 +258,34 @@ describe('gerçek görev listesi (FR-04)', () => {
     );
     expect(await screen.findByText('Görevler sekmesinden bir görev ekle.')).toBeTruthy();
   });
-});
 
+  it('gerçek görev seçilip odak bitince oturum o göreve yazılır ve uygulama yeniden açılınca kaybolmaz', async () => {
+    await AsyncStorage.setItem(
+      TASKS_STORAGE_KEY,
+      JSON.stringify([
+        { id: 'k1', title: 'Sunumu hazırla', done: false },
+        { id: 'k2', title: 'Rapor oku', done: false },
+      ]),
+    );
+    const app = () => (
+      <FocusTimerProvider initialFocusMinutes={1}>
+        <TimerScreen />
+      </FocusTimerProvider>
+    );
+
+    const first = await render(app());
+    await fireEvent.press(await screen.findByLabelText('Görev seçimi'));
+    await fireEvent.press(screen.getByText('Rapor oku'));
+    await fireEvent.press(screen.getByText('Başlat'));
+    await advance(MIN);
+
+    expect(screen.getByText('Oturum tamamlandı')).toBeTruthy();
+    expect(screen.getByText('Bu göreve toplam odak: 1 dk')).toBeTruthy();
+    expect(screen.getByText('Tamamlanan oturum: 1')).toBeTruthy();
+    await first.unmount();
+
+    // Uygulama kapanıp yeniden açıldı: oturum cihazdan geri yüklenir.
+    await render(app());
+    expect(await screen.findByText('Tamamlanan oturum: 1')).toBeTruthy();
+  });
+});
