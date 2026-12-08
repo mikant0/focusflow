@@ -171,14 +171,15 @@ describe('SyncProvider entegrasyonu (FR-06)', () => {
       </SyncProvider>
     );
 
-    await screen.findByText(/Henüz görev yok/);
+    // İlk (soğuk) CI koşusunda ekranın açılması varsayılan 1 sn'yi aşabiliyor.
+    await screen.findByText(/Henüz görev yok/, {}, { timeout: 10_000 });
     await fireEvent.changeText(screen.getByLabelText('Yeni görev başlığı'), 'Yerel görev');
     await fireEvent.press(screen.getAllByText('Ekle')[0]);
-    expect(screen.getByText('Yerel görev')).toBeTruthy();
+    expect(await screen.findByText('Yerel görev')).toBeTruthy();
 
     await fireEvent.changeText(screen.getByLabelText('Alışkanlık adı'), 'Yerel su iç');
     await fireEvent.press(screen.getAllByText('Ekle')[1]);
-    expect(screen.getByText('Yerel su iç')).toBeTruthy();
+    expect(await screen.findByText('Yerel su iç')).toBeTruthy();
 
     expect(applySpy).not.toHaveBeenCalled();
     expect(hub.docsByPath.size).toBe(0);

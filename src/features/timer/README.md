@@ -19,8 +19,7 @@
 | `notifications.ts` | Bitiş anına yerel bildirim planlama/iptal (`expo-notifications`). |
 | `useFocusTimer.ts` | Mantığı ekrana bağlayan hook: saat güncellemesi, arka plandan dönüş, bildirim. |
 | `FocusTimerProvider.tsx` | Zamanlayıcı durumunu ekrandan bağımsız tutar; `App.tsx` en dışta sarmalar. Sekme değişince TimerScreen kapansa da oturum ve sayaç korunur. |
-| `TimerScreen.tsx` | Ekran: görev seçimi, süre girişi, sayaç ve düğmeler. |
-| `sampleTasks.ts` | Görevler modülü (FR-02) birleşene kadar örnek görevler. |
+| `TimerScreen.tsx` | Ekran: görev seçimi (`useTasks` ile gerçek görev listesi), süre girişi, sayaç ve düğmeler. |
 
 ## Testler
 
@@ -31,8 +30,7 @@
 
 ## Sonraki adımlar
 
-- Görevler modülü birleşince `TimerScreen`'e `tasks` olarak gerçek görev listesi verilecek.
-- Oturumlar şimdilik bellekte; Firestore'a `users/{uid}/sessions/{sessionId}` olarak yazma Enes'in veri katmanıyla eklenecek.
+- Giriş yapılınca oturumlar `users/{uid}/sessions/{sessionId}` olarak eşitlenir; giriş yoksa yalnızca bellekte durur.
 
 ## Isınma (#1)
 
