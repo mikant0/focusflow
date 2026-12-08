@@ -9,6 +9,7 @@ import {
 } from '../../shared/animations';
 import { formatDuration } from '../../shared/formatDuration';
 import type { Task } from '../../shared/task';
+import { useTasks } from '../tasks/useTasks';
 import { useAppTheme } from '../../shared/ThemeProvider';
 import {
   pressScaleStyle,
@@ -19,7 +20,6 @@ import {
   typography,
 } from '../../shared/theme';
 import { type FocusTimerContextValue, useFocusTimerContext } from './FocusTimerProvider';
-import { SAMPLE_TASKS } from './sampleTasks';
 import { totalFocusMs } from './sessions';
 import { useFocusRequest } from './useFocusRequest';
 
@@ -208,6 +208,7 @@ function TaskDropdown({
       <View style={styles.dropdownWrap}>
         <View style={styles.dropdownEmpty}>
           <Text style={styles.muted}>Açık görev yok.</Text>
+          <Text style={styles.muted}>Görevler sekmesinden bir görev ekle.</Text>
         </View>
       </View>
     );
@@ -264,7 +265,7 @@ function resolveHeaderSubtitle(
   return mode === 'break' ? 'Mola' : `Odak: ${taskTitle ?? ''}`;
 }
 
-export function TimerScreen({ tasks = SAMPLE_TASKS }: Props) {
+function TimerView({ tasks }: { tasks: readonly Task[] }) {
   const { colors, elevation, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(colors, elevation), [colors, elevation]);
   const timer = useFocusTimerContext();
@@ -809,6 +810,17 @@ function ActivePanel({ styles, colors, palette, timer, onStartBreak }: ActivePan
       />
     </View>
   );
+}
+
+/** Görevleri cihazdan ya da giriş yapılmışsa eşitlenen hesaptan alır (FR-02, FR-04). */
+function TimerWithStoredTasks() {
+  const { tasks } = useTasks();
+  return <TimerView tasks={tasks} />;
+}
+
+/** `tasks` verilmezse gerçek görev listesi kullanılır; testler listeyi dışarıdan verir. */
+export function TimerScreen({ tasks }: Props) {
+  return tasks ? <TimerView tasks={tasks} /> : <TimerWithStoredTasks />;
 }
 
 function createStyles(colors: ThemeColors, elevation: ThemeElevation) {

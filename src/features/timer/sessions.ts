@@ -1,8 +1,8 @@
 /**
  * Göreve bağlı odak oturumları (FR-04).
  *
- * Veri şimdilik telefonda (bellekte) tutulur. Firestore'a geçişte kayıt yolu
- * users/{uid}/sessions/{sessionId} olacak ve taskId alanı göreve bağlantıyı tutacak.
+ * Giriş yokken oturumlar cihazda (AsyncStorage, sessionStorage.ts) saklanır; giriş yapılınca
+ * users/{uid}/sessions/{sessionId} altında eşitlenir. taskId alanı göreve bağlantıyı tutar.
  */
 import type { TimerState } from './timerLogic';
 

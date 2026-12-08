@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import App from './App';
 import { AuthScreen, type AuthGateway } from './src/features/auth';
+import { TASKS_STORAGE_KEY } from './src/features/tasks/taskStorage';
 import { FocusTimerProvider, TimerScreen } from './src/features/timer';
 
 jest.mock('./src/features/timer/notifications', () => ({
@@ -129,6 +130,13 @@ describe('Uygulama arayüzü üzerinden bug testleri', () => {
   });
 
   it('Ayarlar üzerinden süre ayarlanınca Odak ekranına yansır ve açılır menüyle görev seçilip duraklat/devam çalışır', async () => {
+    await AsyncStorage.setItem(
+      TASKS_STORAGE_KEY,
+      JSON.stringify([
+        { id: 'k1', title: 'Rapor yaz', done: false },
+        { id: 'k2', title: 'Matematik konu tekrarı', done: false },
+      ]),
+    );
     await render(<App />);
 
     await fireEvent.press(screen.getByLabelText('Ayarlar'));
@@ -143,7 +151,7 @@ describe('Uygulama arayüzü üzerinden bug testleri', () => {
     expect(screen.getByText('15:00')).toBeTruthy();
     expect(screen.getByText('10:00')).toBeTruthy();
 
-    await fireEvent.press(screen.getByLabelText('Görev seçimi'));
+    await fireEvent.press(await screen.findByLabelText('Görev seçimi'));
     await fireEvent.press(screen.getByText('Matematik konu tekrarı'));
 
     await fireEvent.press(screen.getByText('Başlat'));
