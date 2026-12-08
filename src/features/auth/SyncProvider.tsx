@@ -27,6 +27,7 @@ import {
   toFirestoreSessionPayload,
   toFirestoreTaskPayload,
 } from './syncDataLogic';
+import { loadHabits, mergeHabits, saveHabits, useStoredHabits } from './localHabitStorage';
 import { createSyncOperation, type SyncOperation, type SyncSnapshot } from './syncLogic';
 import {
   createFirestoreCollectionSubscriber,
@@ -132,13 +133,15 @@ async function migrateAnonymousRecords(
   enqueueInputs: (inputs: SyncEnqueueInput[]) => void
 ): Promise<void> {
   const anonTasks = await loadTasks();
+  // Açılışta oturum geri yüklenirse bellek henüz boş olabilir; cihazdaki kayıt da okunur.
+  const anonHabits = mergeHabits(await loadHabits(), localHabitsSnapshot);
   const taskInputs = anonTasks.map<SyncEnqueueInput>((task) => ({
     collection: 'tasks',
     docId: task.id,
     type: 'upsert',
     payload: toFirestoreTaskPayload(task),
   }));
-  const habitInputs = localHabitsSnapshot.map<SyncEnqueueInput>((habit) => ({
+  const habitInputs = anonHabits.map<SyncEnqueueInput>((habit) => ({
     collection: 'habits',
     docId: habit.id,
     type: 'upsert',
@@ -152,6 +155,7 @@ async function migrateAnonymousRecords(
       await saveTasks([]);
     }
     if (habitInputs.length > 0) {
+      await saveHabits([]);
       clearAnonymousHabits();
     }
   }
@@ -180,7 +184,7 @@ export function SyncProvider({
   );
 
   const [uid, setUid] = useState<string | null>(null);
-  const [localHabits, setLocalHabits] = useState<Habit[]>([]);
+  const [localHabits, setLocalHabits] = useStoredHabits();
   const localHabitsRef = useRef<Habit[]>([]);
   useEffect(() => {
     localHabitsRef.current = localHabits;
@@ -324,7 +328,7 @@ export function SyncProvider({
       unsubCollections();
       appStateSub.remove();
     };
-  }, [uid, engine, activeSubscriber, enqueueInputs, updateUidState]);
+  }, [uid, engine, activeSubscriber, enqueueInputs, updateUidState, setLocalHabits]);
 
   const combinedQueue = useMemo(
     () => (activeState ? [...activeState.queue, ...activeState.inFlight] : []),
@@ -452,6 +456,7 @@ export function SyncProvider({
       habits,
       sessions,
       localHabits,
+      setLocalHabits,
       commitTasks,
       commitHabits,
       pushSession,
