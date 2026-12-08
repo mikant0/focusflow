@@ -1,8 +1,10 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 import { AppState, Pressable, StyleSheet, Text, type AppStateStatus } from 'react-native';
 
 import type { Task } from '../../shared/task';
+import { TASKS_STORAGE_KEY } from '../tasks/taskStorage';
 import { ThemeProvider } from '../../shared/ThemeProvider';
 import { FocusTimerProvider, useFocusTimerContext } from './FocusTimerProvider';
 import { cancelTimerEnd, scheduleTimerEnd } from './notifications';
@@ -229,3 +231,30 @@ describe('TimerScreen', () => {
     expect(screen.getByText('Başlat')).toBeTruthy();
   });
 });
+
+describe('gerçek görev listesi (FR-04)', () => {
+  it('görev verilmezse cihazda kayıtlı açık görevler listelenir', async () => {
+    await AsyncStorage.setItem(
+      TASKS_STORAGE_KEY,
+      JSON.stringify([{ id: 'k1', title: 'Sunumu hazırla', done: false }]),
+    );
+    await render(
+      <FocusTimerProvider>
+        <TimerScreen />
+      </FocusTimerProvider>,
+    );
+    expect(await screen.findByText('Sunumu hazırla')).toBeTruthy();
+    await AsyncStorage.clear();
+  });
+
+  it('kayıtlı görev yoksa Görevler sekmesine yönlendirir', async () => {
+    await AsyncStorage.clear();
+    await render(
+      <FocusTimerProvider>
+        <TimerScreen />
+      </FocusTimerProvider>,
+    );
+    expect(await screen.findByText('Görevler sekmesinden bir görev ekle.')).toBeTruthy();
+  });
+});
+
