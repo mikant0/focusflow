@@ -4,23 +4,29 @@
 |---|---|
 | **Gereksinim** | NFR-06 (uyumluluk / esneklik): tek kod tabanından Android 10+ ve iOS 15+ üzerinde çalışır |
 | **Başarı ölçütü** | İki cihazda da uygulama açılır ve aşağıdaki ana akışların **tamamı** geçer; engelleyici hata 0 |
-| **Yürüten** | Emir Biçen (+ cihaz sahibi ekip arkadaşı) |
+| **Yürüten** | Emir Biçen |
 | **Tarih** | ____ |
 | **Uygulama sürümü** | main, commit `_______` · ☐ Release derlemesi ☐ Expo Go |
+| **Bu turun kapsamı** | **Yalnızca iOS** (Emir'in iPhone'u). Android cihaz bu turda test edilmiyor; ekip kararıyla kapsam dışı bırakıldı. |
+
+> **Kapsam sınırlaması:** NFR-06 ölçütü iki platformu birden istiyor. Bu tur yalnızca iOS'u kanıtlar;
+> sonuç bu yüzden en fazla **"Kısmen geçti (iOS)"** olarak işaretlenir. Tek kod tabanı (React Native/Expo)
+> ve platforma özgü kod olmaması Android'de farklı sonuç beklenmemesinin gerekçesidir, ama bu bir
+> **varsayımdır**, kanıt değildir. Bir Android cihaz bulunursa aynı liste Android sütunuyla tekrarlanır.
 
 ## Cihazlar
 
 | | Cihaz 1 (Android) | Cihaz 2 (iOS) |
 |---|---|---|
-| Model | | |
+| Model | — | |
 | İşletim sistemi sürümü (≥ Android 10 / ≥ iOS 15) | | |
 | Ekran boyutu / çözünürlük | | |
 | Tema (açık / koyu) | | |
-| Sahibi | | |
+| Sahibi | — (bu turda yok) | Emir |
 
 ## Kontrol listesi
 
-Her satırı iki cihazda da dene. **G** = geçti, **K** = kaldı (nota hata ve ekran görüntüsü adı yazılır), **—** = uygulanamadı.
+Her satırı iPhone'da dene; Android sütunu bu turda **—** kalır. **G** = geçti, **K** = kaldı (nota hata ve ekran görüntüsü adı yazılır), **—** = uygulanamadı / kapsam dışı.
 
 | # | Akış | Gereksinim | Beklenen | Android | iOS | Not |
 |---|---|---|---|---|---|---|
@@ -43,11 +49,11 @@ Her satırı iki cihazda da dene. **G** = geçti, **K** = kaldı (nota hata ve e
 
 | | Android | iOS |
 |---|---|---|
-| Geçen / toplam | __ / 14 | __ / 14 |
+| Geçen / toplam | — (kapsam dışı) | __ / 14 |
 | Engelleyici hata | | |
 
 - [ ] Kalan her **K** için issue açıldı: #____
 - [ ] Ekran görüntüleri ekip klasöründe (`NFR06-<cihaz>-S<no>.png`); kişisel bildirim ya da e-posta görünmüyor.
 - [ ] Sonuç `docs/test-matrisi.md` "Uyumluluk smoke testi" satırına işlendi.
 
-**NFR-06 sonucu:** ☐ Geçti ☐ Kaldı
+**NFR-06 sonucu:** ☐ Geçti (iki platform) ☐ Kısmen geçti (yalnızca iOS) ☐ Kaldı
