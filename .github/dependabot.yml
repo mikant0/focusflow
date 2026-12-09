@@ -9,6 +9,11 @@ updates:
       # Büyük sürüm atlamaları Expo SDK ile birlikte, `npx expo install --fix` ile yapılır.
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Expo SDK bu paketlerin tam sürümünü sabitler (SDK 58: react 19.3.0, react-native 0.88.1).
+      # Ayrı güncellenirlerse SDK ile uyumsuz olur; SDK yükseltilirken `npx expo install --fix` ile güncellenir.
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-native"
   - package-ecosystem: github-actions
     directory: /
     schedule:
