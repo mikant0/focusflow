@@ -149,9 +149,9 @@ bulgu için bu tablodaki gerekçeyle risk kabulü (R6).
 
 | İş | Sorumlu | Kanıt dokümanı |
 |---|---|---|
-| T10 performans ölçümü | İlker + Emir | [t10-performans-olcumu.md](t10-performans-olcumu.md) |
+| T10 performans ölçümü (iPhone) | Emir | [t10-performans-olcumu.md](t10-performans-olcumu.md) |
 | T11 kullanıcı testi | Esra | [t11-kullanici-testi.md](t11-kullanici-testi.md) |
-| NFR-06 Android 10+ / iOS 15+ smoke testi | Emir | [nfr06-uyumluluk-smoke-testi.md](nfr06-uyumluluk-smoke-testi.md) |
+| NFR-06 smoke testi: bu tur yalnızca iOS; Android kapsam dışı, sonuç en fazla "kısmen geçti" | Emir | [nfr06-uyumluluk-smoke-testi.md](nfr06-uyumluluk-smoke-testi.md) |
 | G2 telafi edici kontrol (`review-guard.yml`) | Emir | bu PR |
 | `npm audit fix` kilit dosyası güncellemesi + Dependabot `react` ignore (#35 merge edildikten sonra) | Emir | ayrı PR |
 | İncelemesiz merge edilen 16 PR'ın geriye dönük incelemesi | Emir | issue |
