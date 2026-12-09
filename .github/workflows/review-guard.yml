@@ -1,0 +1,84 @@
+name: İnceleme kontrolü (G2)
+
+# G2 kalite kapısı: her PR en az 1 ekip arkadaşı tarafından onaylanmalı.
+# Repo kişisel ve private olduğu için GitHub'ın dal koruması ücretsiz planda kullanılamıyor.
+# Bu iş akışı telafi edici kontroldür:
+#   1. PR'da onay yoksa "Onay var mı?" kontrolü kırmızı görünür (önleyici uyarı).
+#   2. Onaysız bir PR main'e merge edilirse otomatik bir "G2 ihlali" issue'su açılır (tespit edici kayıt).
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+concurrency:
+  group: review-guard-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  pr-onay:
+    name: Onay var mı?
+    if: github.event_name != 'push' && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: PR onaylarını kontrol et
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          # Her kişinin en son inceleme durumuna bakılır; PR sahibinin kendi onayı sayılmaz.
+          approvers=$(gh api "repos/$REPO/pulls/$PR/reviews" --paginate \
+            --jq '[.[] | select(.user.login != env.AUTHOR) | {u: .user.login, s: .state}]
+                  | group_by(.u) | map(last) | map(select(.s == "APPROVED") | .u) | join(", ")')
+          if [ -z "$approvers" ]; then
+            echo "::error::Bu PR'ın henüz ekip arkadaşı onayı yok (G2: en az 1 inceleme). Kendi PR'ınızı onaysız merge etmeyin."
+            exit 1
+          fi
+          echo "Onaylayanlar: $approvers"
+
+  merge-denetimi:
+    name: Merge denetimi
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: main'e giren commit'in onaylı PR'dan gelip gelmediğini kontrol et
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          pr=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null)][0]')
+          if [ -z "$pr" ] || [ "$pr" = "null" ]; then
+            title="G2 ihlali: main'e PR olmadan doğrudan push (${SHA:0:7})"
+            body="\`$SHA\` commit'i bir pull request olmadan \`main\`'e gönderildi. CONTRIBUTING: main'e doğrudan kod gönderilmez."
+          else
+            number=$(echo "$pr" | jq -r '.number')
+            author=$(echo "$pr" | jq -r '.user.login')
+            [ "$author" = "dependabot[bot]" ] && { echo "Dependabot PR'ı, atlandı."; exit 0; }
+            approvers=$(gh api "repos/$REPO/pulls/$number/reviews" --paginate \
+              --jq "[.[] | select(.user.login != \"$author\") | {u: .user.login, s: .state}]
+                    | group_by(.u) | map(last) | map(select(.s == \"APPROVED\") | .u) | join(\", \")")
+            if [ -n "$approvers" ]; then
+              echo "#$number onaylı merge edildi (onaylayanlar: $approvers)."
+              exit 0
+            fi
+            merger=$(gh api "repos/$REPO/pulls/$number" --jq '.merged_by.login')
+            title="G2 ihlali: #$number onaysız merge edildi"
+            body="#$number (açan: @$author, merge eden: @$merger) ekip arkadaşı onayı olmadan \`main\`'e merge edildi.
+
+          Yapılacak: bir ekip arkadaşı değişikliği geriye dönük incelesin, bulgu varsa yeni issue açılsın, sonra bu issue kapatılsın."
+          fi
+          gh issue create --repo "$REPO" --title "$title" --body "$body"
+          echo "::warning::$title"
