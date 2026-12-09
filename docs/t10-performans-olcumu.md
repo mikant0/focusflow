@@ -5,11 +5,11 @@
 | **Test** | T10: Sistem testi / ölçüm |
 | **Gereksinim** | NFR-01 (performans verimliliği) |
 | **Başarı ölçütü** | (A) 20 soğuk açılışın **en az 19'u ≤ 3 sn** · (B) 25 dk odak oturumunda **sapma ≤ 2 sn** |
-| **Yürüten** | İlker Tiryaki + Emir Biçen |
+| **Yürüten** | Emir Biçen |
 | **Tarih / yer** | ____ / ____ |
 | **Uygulama sürümü** | main, commit `_______` |
-| **Cihaz** | Model: ________ · İşletim sistemi: ________ · RAM: ____ · Pil: %____ |
-| **Çalıştırma biçimi** | ☐ Release derlemesi (`npx expo run:android --variant release` / EAS *preview*) ☐ Expo Go |
+| **Cihaz** | iPhone (Emir) · Model: ________ · iOS sürümü: ________ · Pil: %____ |
+| **Çalıştırma biçimi** | ☐ Release derlemesi (`npx expo run:ios --configuration Release --device`) ☐ Expo Go |
 
 > **Neden release derlemesi?** Expo Go ve geliştirme sunucusu (Metro) açılışa paket indirme ve
 > geliştirici araçlarının yükünü ekler; ölçülen süre gerçek uygulamanınkinden uzun çıkar. Release
@@ -19,14 +19,14 @@
 
 ### Hazırlık
 
-- [ ] Telefon şarjda ya da pil ≥ %50, güç tasarrufu modu **kapalı**.
+- [ ] Telefon şarjda ya da pil ≥ %50, Düşük Güç Modu **kapalı**.
 - [ ] Arka planda başka uygulama yok (son uygulamalar listesi temizlendi).
 - [ ] Uygulamada **giriş yapılmamış** (yerel kullanım); ağ bağlantısı açık.
-- [ ] Ekran kaydı (Android: ekran kaydedici, iOS: Ekran Kaydı) **60 fps**'e ayarlı ya da ikinci bir telefonla yavaş çekim video alınıyor.
+- [ ] iOS Ekran Kaydı (Denetim Merkezi) açılmaya hazır ya da ikinci bir cihazla yavaş çekim video alınıyor. Kare hızı videonun bilgilerinden okunur (genelde 60 fps).
 
 ### Soğuk açılış nasıl yapılır?
 
-1. Uygulamayı tamamen kapat: son uygulamalar listesinden yukarı kaydır. (Android'de ek olarak *Ayarlar → Uygulamalar → focusflow → Durmaya zorla*.)
+1. Uygulamayı tamamen kapat: uygulama değiştiricide uygulama kartını yukarı kaydır.
 2. 5 sn bekle.
 3. Ekran kaydı açıkken ana ekrandaki **uygulama simgesine dokun**.
 4. **Odak** ekranı tamamen göründüğünde (görev seçimi ve "Başlat" düğmesi dokunulabilir) kaydı durdur.
