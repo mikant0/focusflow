@@ -20,7 +20,7 @@ toplar. Dönem raporunun "Kalite güvencesi" bölümüne doğrudan aktarılabili
 | G3 | Erişim testleri (T08) geçer | `npm run test:rules` CI'da her PR'da yeşil | ✅ |
 | G3 | Sır taraması temiz | Gitleaks: tüm git geçmişi, bulgu 0 | ✅ |
 | G3 | Açık kritik/yüksek güvenlik bulgusu 0 | `npm audit --omit=dev`: 0 kritik, 4 yüksek (`firebase` → `@grpc/grpc-js`; R6 risk kabulü) | ⚠️ (bkz. §5) |
-| G4 | MVP kabul testleri geçer | T01–T09, T12 ✅ · T10, T11, NFR-06 bekliyor | 🟡 Sprint 4 |
+| G4 | MVP kabul testleri geçer | T01–T09, T12 ✅ · T11 4/5 başarılı (#55) · T10 kısmi (B2 ✅ −1 sn) · T10-A/B1/B3 ve NFR-06 10 Aralık | 🟡 Sprint 4 |
 
 ## 2. Testler ve kapsam (G2, NFR-05)
 
@@ -89,6 +89,17 @@ alınırsa gerçek dal koruması açılmalı; o zamana kadar
    Sprint 4'te kalite sorumlusu tarafından gözden geçirilecek; bulgular issue olarak açılacak.
 4. **Ölçüm:** Bir sonraki ölçümde "onaylı merge oranı" bu tabloya yeniden yazılacak (hedef: %100).
 
+**Kontrolün ilk sonuçları (9 Aralık, #47 merge edildikten sonra):**
+
+| PR | Onay | Sonuç |
+|---|---|---|
+| #47 | ✅ mikant0 | Onaylı merge |
+| #48 | ✅ mikant0 | Onaylı merge |
+| #53 | ❌ yok | *Merge denetimi* tespit etti, otomatik **#54 "G2 ihlali: #53 onaysız merge edildi"** issue'su açıldı |
+
+Kontrol devreye girdikten sonra 3 PR'ın 2'si onaylı merge edildi; tek ihlal otomatik olarak yakalanıp
+kayda geçti. #54'ün kapanması için #53'ün geriye dönük incelenmesi gerekiyor.
+
 ## 5. Bağımlılık güvenliği (G3, R6)
 
 Komut: `npm audit --omit=dev` (yalnızca uygulamanın çalışma zamanı bağımlılıkları).
@@ -149,8 +160,8 @@ Komut: `npm audit --omit=dev` (yalnızca uygulamanın çalışma zamanı bağım
 
 | İş | Sorumlu | Kanıt dokümanı |
 |---|---|---|
-| T10 performans ölçümü (iPhone) | Emir | [t10-performans-olcumu.md](t10-performans-olcumu.md) |
-| T11 kullanıcı testi | Esra | [t11-kullanici-testi.md](t11-kullanici-testi.md) |
+| T10 performans ölçümü (iPhone): B2 ✅ (−1 sn, 9 Aralık, İlker); A, B1, B3 10 Aralık | Emir | [t10-performans-olcumu.md](t10-performans-olcumu.md) |
+| T11 kullanıcı testi: 4/5 başarılı, ort. 40 sn; bulgu: alt menüde sekme adları görünmüyor (Görevler zor bulunuyor) | Esra | #55 |
 | NFR-06 smoke testi: bu tur yalnızca iOS; Android kapsam dışı, sonuç en fazla "kısmen geçti" | Emir | [nfr06-uyumluluk-smoke-testi.md](nfr06-uyumluluk-smoke-testi.md) |
 | G2 telafi edici kontrol (`review-guard.yml`) | Emir | bu PR |
 | `npm audit fix` kilit dosyası güncellemesi + Dependabot `react` ignore (#35 merge edildikten sonra) | Emir | ayrı PR |
