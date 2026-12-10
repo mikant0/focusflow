@@ -28,7 +28,7 @@ Durum: ✅ main'de ve CI'da yeşil · 🟡 PR'da (inceleme bekliyor) · ⏳ hen�
 | Test | Ne doğrulanır | Gereksinim | Seviye | Teknik | Sorumlu | Kanıt | Durum |
 |---|---|---|---|---|---|---|---|
 | T10 | 20 soğuk açılışın ≥ 19'u ≤ 3 sn; 25 dk oturumda sapma ≤ 2 sn | NFR-01 | Sistem | Ölçüm | Emir | [t10-performans-olcumu.md](t10-performans-olcumu.md): **B2 (arka plan) ✅ −1 sn** (9 Aralık, İlker); A, B1, B3 10 Aralık'ta | 🟡 kısmi |
-| T11 | 5 kişiden ≥ 4'ü yardımsız görev ekleyip odak başlatır, her biri ≤ 60 sn | NFR-02 | Kabul | Kullanıcı testi | Esra | [Kullanıcı testi formu](t11-kullanici-testi.md) (Sprint 4) | ⏳ |
+| T11 | 5 kişiden ≥ 4'ü yardımsız görev ekleyip odak başlatır, her biri ≤ 60 sn | NFR-02 | Kabul | Kullanıcı testi | Esra | [Kullanıcı testi formu](t11-kullanici-testi.md) (2026-12-09, iPhone 15, 5 katılımcı) | ✅ 4/5 |
 | T12 | Hesap silme sonrası kullanıcıya ait kayıt kalmaz; log'da kişisel veri yok | FR-08, NFR-07 | Sistem | Black-box | Enes | `src/features/auth/accountDeletion.emulator.test.ts` (`npm run test:rules`, Auth + Firestore Emulator), `accountDeletion.test.ts`, `authService.test.ts`, `AuthScreen.test.tsx` | ✅ #32 |
 
 ## Otomatik kalite kontrolleri (her PR)
@@ -47,7 +47,7 @@ Durum: ✅ main'de ve CI'da yeşil · 🟡 PR'da (inceleme bekliyor) · ⏳ hen�
 ## Eksikler ve takip
 
 - T10: B2 ölçüldü ve geçti; A (20 soğuk açılış), B1 ve B3 10 Aralık'ta iPhone'da ölçülecek. NFR-06 smoke testi aynı gün (yalnızca iOS).
-- T11 sonuçları #55'te (5 katılımcıdan 4'ü başarılı); satır #55 merge edilince güncellenecek.
+- T11 kullanıcı testi yapıldı (4/5 başarılı, ölçüt ≥ 4/5). Bulgu: Görevler sekmesi alt menüde adsız simge olduğu için zor bulunuyor; ayrıntı ve öneriler formda.
 - T05 (#30), T08 (#26), T09 (#31) ve T12 (#32) CI'daki `npm run test:rules` adımında Auth + Firestore Emulator üzerinde koşuyor.
 - `main` dal koruması (PR zorunlu, ≥ 1 onay, CI yeşil) repo ayarı olarak bekliyor (#17).
 - Ölçülmüş kalite kanıtları (kapsam, McCabe, SonarCloud, inceleme uyumu, `npm audit`): [kalite-raporu.md](kalite-raporu.md).
