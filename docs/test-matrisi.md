@@ -5,7 +5,7 @@ test dosyasına bağlıdır. G1 (gereksinim onayı) ve G4 (demo onayı) kapılar
 
 - **Sahibi:** Emir Biçen (Kalite / Test)
 - **Güncelleme kuralı:** Bir testi ekleyen ya da durumunu değiştiren PR, bu tablodaki satırı da günceller.
-- **Son güncelleme:** 10 Aralık 2026
+- **Son güncelleme:** 13 Aralık 2026
 
 Durum: ✅ main'de ve CI'da yeşil · 🟡 PR'da (inceleme bekliyor) · ⏳ henüz yazılmadı
 
@@ -41,7 +41,7 @@ Durum: ✅ main'de ve CI'da yeşil · 🟡 PR'da (inceleme bekliyor) · ⏳ hen�
 | Statik analiz / Quality Gate | NFR-04, NFR-05 · G2 | SonarCloud | Yeni bug 0, yeni kodda kapsam ≥ %80 | ✅ #21 |
 | Sır taraması | R3 · G3 | Gitleaks | Bulgu 0 | ✅ #27 |
 | İnceleme onayı | G2 | `review-guard.yml` | Her PR'da ≥ 1 ekip arkadaşı onayı | 🟡 bu PR |
-| Bağımlılık güvenliği | R6 · G3 | Dependabot, `npm audit` | Kritik/yüksek bulgu 0 | ⚠️ 1 kritik + 4 yüksek ([kalite-raporu.md §5](kalite-raporu.md#5-bağımlılık-güvenliği-g3-r6)) |
+| Bağımlılık güvenliği | R6 · G3 | Dependabot, `npm audit` | Kritik/yüksek bulgu 0 | ⚠️ 0 kritik + 4 yüksek (`firebase` → `@grpc/grpc-js`, R6 risk kabulü; [kalite-raporu.md §5](kalite-raporu.md#5-bağımlılık-güvenliği-g3-r6)) |
 | Uyumluluk smoke testi | NFR-06 | Android 10+ ve iOS 15+ cihaz | 14 maddelik kontrol listesi geçer ([nfr06-uyumluluk-smoke-testi.md](nfr06-uyumluluk-smoke-testi.md)); bu tur **yalnızca iOS**, Android kapsam dışı | ⏳ Sprint 4 |
 
 ## Eksikler ve takip
