@@ -138,8 +138,9 @@ function TabPillButton({
   const { pressStyle, pressHandlers } = usePressSpring(0.9);
   const activePop = useSpringPop(selected, 0.88);
 
+  // T11 bulgusu: yalnızca seçili sekmenin adı yazınca Görevler zor bulunuyordu; artık her sekmenin adı görünür.
   return (
-    <Animated.View style={[pressStyle, activePop]}>
+    <Animated.View style={[styles.tabSlot, pressStyle, activePop]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={tab.label}
@@ -149,7 +150,14 @@ function TabPillButton({
         style={[styles.tabItem, selected && styles.tabItemActive]}
       >
         <TabIcon name={tab.key} color={iconColor} />
-        {selected ? <Text style={styles.tabLabelActive}>{tab.label}</Text> : null}
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
+          style={[styles.tabLabel, selected && styles.tabLabelActive]}
+        >
+          {tab.label}
+        </Text>
       </Pressable>
     </Animated.View>
   );
@@ -170,33 +178,38 @@ function createStyles(colors: ThemeColors, elevation: ThemeElevation) {
       left: spacing.md,
       right: spacing.md,
       bottom: spacing.lg,
-      alignItems: 'center',
+      alignItems: 'stretch',
     },
     floatingPill: {
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: colors.primaryContainer,
-      borderRadius: radii.pill,
+      borderRadius: radii.lg + 8,
       padding: 6,
-      gap: 4,
+      gap: 2,
       ...elevation.floating,
     },
+    tabSlot: {
+      flex: 1,
+    },
     tabItem: {
-      flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      paddingHorizontal: spacing.sm + 4,
-      paddingVertical: spacing.sm + 3,
-      borderRadius: radii.pill,
-      gap: 6,
+      paddingHorizontal: 2,
+      paddingVertical: spacing.xs + 2,
+      borderRadius: radii.lg,
+      gap: 2,
     },
     tabItemActive: {
       backgroundColor: colors.primary,
-      paddingHorizontal: spacing.md + 2,
+    },
+    tabLabel: {
+      color: colors.onPrimaryContainer,
+      fontSize: 11,
+      fontWeight: '600',
     },
     tabLabelActive: {
       color: colors.onPrimary,
-      fontSize: 13,
       fontWeight: '800',
     },
   });
