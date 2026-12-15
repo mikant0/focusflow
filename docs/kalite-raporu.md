@@ -20,7 +20,7 @@ toplar. Dönem raporunun "Kalite güvencesi" bölümüne doğrudan aktarılabili
 | G3 | Erişim testleri (T08) geçer | `npm run test:rules` CI'da her PR'da yeşil | ✅ |
 | G3 | Sır taraması temiz | Gitleaks: tüm git geçmişi, bulgu 0 | ✅ |
 | G3 | Açık kritik/yüksek güvenlik bulgusu 0 | `npm audit --omit=dev`: 0 kritik, 0 yüksek, 3 orta (13 Aralık, `firebase` 13.5.0) | ✅ (bkz. §5) |
-| G4 | MVP kabul testleri geçer | T01–T09, T12 ✅ · T11 4/5 başarılı (#55) · T10 kısmi (B2 ✅ −1 sn) · T10-A/B1/B3 ve NFR-06 10 Aralık | 🟡 Sprint 4 |
+| G4 | MVP kabul testleri geçer | T01–T09, T12 ✅ · T11 4/5 ✅ · T10-B ✅ (B1 0 sn, B2 −1 sn, B3 0 sn) · T10-A ve NFR-06 kontrol listesi bu dönemde ölçülemedi | 🟡 Kısmi |
 
 ## 2. Testler ve kapsam (G2, NFR-05)
 
@@ -162,9 +162,9 @@ Komut: `npm audit --omit=dev` (yalnızca uygulamanın çalışma zamanı bağım
 
 | İş | Sorumlu | Kanıt dokümanı |
 |---|---|---|
-| T10 performans ölçümü (iPhone): B2 ✅ (−1 sn, 9 Aralık, İlker); A, B1, B3 10 Aralık | Emir | [t10-performans-olcumu.md](t10-performans-olcumu.md) |
+| T10-A soğuk açılış (20 deneme): bu dönemde ölçülemedi; B1/B2/B3 İlker tarafından ölçüldü ve geçti (B3 sınırlaması formda) | Emir | [t10-performans-olcumu.md](t10-performans-olcumu.md) |
 | T11 kullanıcı testi: 4/5 başarılı, ort. 40 sn; bulgu: alt menüde sekme adları görünmüyor (Görevler zor bulunuyor) | Esra | #55 |
-| NFR-06 smoke testi: bu tur yalnızca iOS; Android kapsam dışı, sonuç en fazla "kısmen geçti" | Emir | [nfr06-uyumluluk-smoke-testi.md](nfr06-uyumluluk-smoke-testi.md) |
+| NFR-06 smoke testi: kontrol listesi bu dönemde uygulanamadı; iPhone'da ana akış gözlemi (İlker) kayıtlı | Emir | [nfr06-uyumluluk-smoke-testi.md](nfr06-uyumluluk-smoke-testi.md) |
 | G2 telafi edici kontrol (`review-guard.yml`) | Emir | bu PR |
 | `npm audit fix` kilit dosyası güncellemesi + Dependabot `react` ignore (#35 merge edildikten sonra) | Emir | ayrı PR |
 | İncelemesiz merge edilen 16 PR'ın geriye dönük incelemesi | Emir | issue |
