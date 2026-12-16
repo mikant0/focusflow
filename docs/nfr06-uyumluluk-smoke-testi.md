@@ -6,19 +6,19 @@
 | **Başarı ölçütü** | İki cihazda da uygulama açılır ve aşağıdaki ana akışların **tamamı** geçer; engelleyici hata 0 |
 | **Yürüten** | iOS: Emir Biçen · Android: Hüseyin İyibaş |
 | **Tarih** | iOS: 16 Aralık 2026 · Android: 15 Aralık 2026 |
-| **Uygulama sürümü** | iOS: main, commit `6ba58c9` (#62 sonrası) · Expo Go · Android: commit yürütenin bildirimine dahil değil (15 Aralık'ta `main` `d0bb8a4` idi); çalıştırma biçimi bildirilmedi · ☐ Release derlemesi |
+| **Uygulama sürümü** | iOS: main, commit `6ba58c9` (#62 sonrası) · Expo Go · Android: Expo Go; commit bildirilmedi (15 Aralık'ta `main` `d0bb8a4` idi) · ☐ Release derlemesi |
 | **Bu turun kapsamı** | **iOS** (Emir'in iPhone 12'si) ve **Android** (Hüseyin'in Xiaomi Redmi Note 14 Pro'su) |
 
 > **Kapsam notu:** İki platform da denendi (iOS 16 Aralık, Android 15 Aralık). Android testi, iOS testinden
-> önceki bir sürümde yapıldı; sonuçlar yürütenin gözlemine dayanır, ekran görüntüsü ve Android sürüm numarası
-> bildirilmedi (aşağıdaki sınırlamalara bakın).
+> önceki bir sürümde yapıldı; sonuçlar yürütenin gözlemine dayanır, madde bazlı ekran görüntüsü yok
+> (aşağıdaki sınırlamalara bakın).
 
 ## Cihazlar
 
 | | Cihaz 1 (Android) | Cihaz 2 (iOS) |
 |---|---|---|
 | Model | Xiaomi Redmi Note 14 Pro | iPhone 12 |
-| İşletim sistemi sürümü (≥ Android 10 / ≥ iOS 15) | bildirilmedi | iOS 26.4.2 |
+| İşletim sistemi sürümü (≥ Android 10 / ≥ iOS 15) | Android 16 | iOS 26.4.2 |
 | Ekran boyutu / çözünürlük | bildirilmedi | 6,1" · 2532 × 1170 |
 | Tema (açık / koyu) | bildirilmedi | Koyu (S12'de açık tema da denendi) |
 | Sahibi | Hüseyin | Emir |
@@ -61,9 +61,8 @@ Her satır iPhone'da ve Android cihazda denendi. **G** = geçti, **K** = kaldı,
 
 **NFR-06 sonucu:** ☒ **Geçti (iki platform: iOS 14/14, Android 14/14)** ☐ Kısmen geçti ☐ Kaldı ☐ Bu dönemde uygulanamadı
 
-**Sınırlamalar:** Test Expo Go ile yapıldı (Android için çalıştırma biçimi bildirilmedi), release derlemesiyle
-değil. Her platformda tek cihaz; Android sürüm numarası bildirilmediği için ≥ Android 10 alt sınırı bu kayıttan
-doğrulanamıyor; iOS 15 alt sınırı da denenmedi. Android testi, `#62` öncesi bir sürümde (15 Aralık) yapıldı. Ekran
+**Sınırlamalar:** Test iki platformda da Expo Go ile yapıldı, release derlemesiyle değil. Her platformda tek cihaz;
+Android 16 ve iOS 26.4.2 denendi, Android 10 ve iOS 15 alt sınırları ayrıca denenmedi. Android testi, `#62` öncesi bir sürümde (15 Aralık) yapıldı. Ekran
 görüntüsü yok; sonuçlar yürütenlerin gözlemine dayanıyor.
 
 **Önceki kayıt (15 Aralık):** Kontrol listesi o tarihte uygulanamamış, İlker Tiryaki'nin iPhone'da S04, S05

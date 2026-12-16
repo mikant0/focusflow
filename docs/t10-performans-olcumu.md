@@ -8,7 +8,7 @@
 | **Yürüten** | A ölçümü: Hüseyin İyibaş · B1, B2, B3 ölçümleri: İlker Tiryaki · değerlendirme ve form: Emir Biçen |
 | **Tarih** | B2: 9 Aralık 2026 · B1, B3: 2026-12 (İlker) · A: 15 Aralık 2026 (Hüseyin) |
 | **Uygulama sürümü** | B2: `main` @ `374db7c` · B1, B3: `main` @ `d0bb8a4` |
-| **Cihaz** | A: Xiaomi Redmi Note 14 Pro (Hüseyin; Android sürümü bildirilmedi) · B: iPhone (İlker) · Model ve iOS sürümü bildirilmedi |
+| **Cihaz** | A: Xiaomi Redmi Note 14 Pro, Android 16 (Hüseyin) · B: iPhone (İlker) · Model ve iOS sürümü bildirilmedi |
 | **Çalıştırma biçimi** | ☐ Release derlemesi (`npx expo run:ios --configuration Release --device`) ☒ Expo Go, giriş yapılmadan |
 
 > **Neden release derlemesi?** Expo Go ve geliştirme sunucusu (Metro) açılışa paket indirme ve
@@ -53,9 +53,9 @@
 | 9 | | | | 19 | | | |
 | 10 | | | | 20 | | | |
 
-**Özet (yürütenin bildirimi, 15 Aralık):** 20 denemenin **20'si ≤ 3 sn**, ortalama **2,8 sn**. Tek tek süreler, en yavaş deneme, ölçüm yöntemi (ekran kaydı / kronometre), çalıştırma biçimi ve uygulama sürümü bildirilmediği için yukarıdaki tablo boş bırakıldı; bu alanlar sonradan doldurulabilir. Ortalama 2,8 sn eşiğe (3 sn) yakındır, bu nedenle sonuç **tek cihaz ve Expo Go varsayımıyla** yorumlanmalıdır.
+**Özet (yürütenin bildirimi, 15 Aralık):** 20 denemenin **19'u ≤ 3 sn**; en yavaş deneme **3,1 sn**, diğerleri yaklaşık 2,5–3,0 sn arasında, ortalama **2,8 sn**. Ölçüm **kronometre** ile yapıldı (±0,2 sn hata payı), uygulama **Expo Go** ile çalıştırıldı. Tek tek 20 süre kaydedilmediği için yukarıdaki tablo bilerek boş bırakıldı; değer uydurulmadı. Ortalama 2,8 sn ve en yavaş deneme 3,1 sn eşiğe (3 sn) çok yakındır; kronometrenin hata payı da düşünülürse sonuç **tek cihaz ve Expo Go varsayımıyla** yorumlanmalıdır.
 
-**Sonuç (A):** ☒ Geçti (≥ 19/20: 20/20) ☐ Kaldı ☐ Ölçülemedi
+**Sonuç (A):** ☒ Geçti (≥ 19/20: 19/20, en yavaş 3,1 sn) ☐ Kaldı ☐ Ölçülemedi
 
 ## B. 25 dakikalık oturumda zamanlayıcı sapması
 
@@ -107,4 +107,4 @@ korunuyordu (önceki günün oturumu dahil). Commit: `374db7c`. Telefon modeli v
 - [x] Sonuçlar `docs/test-matrisi.md` T10 satırına işlendi.
 - [ ] Kalan bir sınırlama ya da hata varsa issue açıldı: #____
 
-**T10 sonucu:** ☒ **Geçti (A ve B):** A (soğuk açılış) 20/20 ≤ 3 sn, ortalama 2,8 sn; B (zamanlayıcı sapması) 0 / −1 / 0 sn · **Sınırlamalar:** A: tek cihaz (Android), tek tek süreler ve yöntem bildirilmedi; B: iPhone, Expo Go ile ölçüm, ekran kaydı yok, B3'te devam anı sayaçtan hesaplandı; cihaz modeli/iOS sürümü bildirilmedi.
+**T10 sonucu:** ☒ **Geçti (A ve B):** A (soğuk açılış) 19/20 ≤ 3 sn, en yavaş 3,1 sn, ortalama 2,8 sn; B (zamanlayıcı sapması) 0 / −1 / 0 sn · **Sınırlamalar:** A: tek cihaz (Android 16), kronometre (±0,2 sn), Expo Go, tek tek süreler kaydedilmedi; B: iPhone, Expo Go ile ölçüm, ekran kaydı yok, B3'te devam anı sayaçtan hesaplandı; cihaz modeli/iOS sürümü bildirilmedi.
