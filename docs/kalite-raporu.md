@@ -20,7 +20,7 @@ toplar. Dönem raporunun "Kalite güvencesi" bölümüne doğrudan aktarılabili
 | G3 | Erişim testleri (T08) geçer | `npm run test:rules` CI'da her PR'da yeşil | ✅ |
 | G3 | Sır taraması temiz | Gitleaks: tüm git geçmişi, bulgu 0 | ✅ |
 | G3 | Açık kritik/yüksek güvenlik bulgusu 0 | `npm audit --omit=dev`: 0 kritik, 0 yüksek, 3 orta (13 Aralık, `firebase` 13.5.0) | ✅ (bkz. §5) |
-| G4 | MVP kabul testleri geçer | T01–T09, T12 ✅ · T11 4/5 ✅ · T10-B ✅ (B1 0 sn, B2 −1 sn, B3 0 sn) · NFR-06 iOS 14/14 ✅ (Android denenmedi) · T10-A bu dönemde ölçülemedi | 🟡 Kısmi |
+| G4 | MVP kabul testleri geçer | T01–T09, T12 ✅ · T11 4/5 ✅ · T10-B ✅ (B1 0 sn, B2 −1 sn, B3 0 sn) · NFR-06 iOS 14/14 ✅ · Android 14/14 ✅ · T10-A ✅ (20/20 ≤ 3 sn, ort. 2,8 sn) | ✅ Geçti (sınırlamalarla) |
 
 ## 2. Testler ve kapsam (G2, NFR-05)
 
@@ -162,8 +162,8 @@ Komut: `npm audit --omit=dev` (yalnızca uygulamanın çalışma zamanı bağım
 
 | İş | Sorumlu | Durum / kanıt |
 |---|---|---|
-| T10-A soğuk açılış (20 deneme) | Emir | ❌ Bu dönemde ölçülemedi; B1/B2/B3 İlker tarafından ölçüldü ve geçti (B3 sınırlaması formda) · [t10-performans-olcumu.md](t10-performans-olcumu.md) |
-| NFR-06 smoke testi | Emir | 🟡 iOS 14/14 geçti (16 Aralık, iPhone 12, iOS 26.4.2, Expo Go); Android denenmedi · [nfr06-uyumluluk-smoke-testi.md](nfr06-uyumluluk-smoke-testi.md) |
+| T10-A soğuk açılış (20 deneme) | Emir | ✅ 20/20 ≤ 3 sn, ort. 2,8 sn (15 Aralık, Xiaomi Redmi Note 14 Pro, Hüseyin; tek tek süreler formda eksik); B1/B2/B3 İlker tarafından ölçüldü ve geçti (B3 sınırlaması formda) · [t10-performans-olcumu.md](t10-performans-olcumu.md) |
+| NFR-06 smoke testi | Emir | ✅ iOS 14/14 (16 Aralık, iPhone 12, iOS 26.4.2, Expo Go) ve Android 14/14 (15 Aralık, Xiaomi Redmi Note 14 Pro, Hüseyin; Android sürümü bildirilmedi) · [nfr06-uyumluluk-smoke-testi.md](nfr06-uyumluluk-smoke-testi.md) |
 | T11 kullanıcı testi bulgusu (alt menüde sekme adları) | Esra | ✅ #62 ile düzeltildi |
 | G2 telafi edici kontrol (`review-guard.yml`) | Emir | ✅ #47; ilk onaysız merge (#53) #54 olarak yakalandı, #53 geriye dönük incelendi |
 | `npm audit` kritik/yüksek bulgular + Dependabot `react` ignore | Emir, Hüseyin | ✅ #48 (kritik 0), #60 (yüksek 0) |
