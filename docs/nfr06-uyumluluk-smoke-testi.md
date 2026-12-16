@@ -56,4 +56,8 @@ Her satırı iPhone'da dene; Android sütunu bu turda **—** kalır. **G** = ge
 - [ ] Ekran görüntüleri ekip klasöründe (`NFR06-<cihaz>-S<no>.png`); kişisel bildirim ya da e-posta görünmüyor.
 - [ ] Sonuç `docs/test-matrisi.md` "Uyumluluk smoke testi" satırına işlendi.
 
-**NFR-06 sonucu:** ☐ Geçti (iki platform) ☐ Kısmen geçti (yalnızca iOS) ☐ Kaldı
+**NFR-06 sonucu:** ☐ Geçti (iki platform) ☐ Kısmen geçti (yalnızca iOS) ☐ Kaldı ☒ **Bu dönemde uygulanamadı**
+
+**Durum (15 Aralık):** Kontrol listesi cihaz/süre kalmadığı için uygulanamadı; tablodaki hücreler bilerek boş bırakıldı.
+
+**Kısmi gözlem (kontrol listesinin yerine geçmez):** İlker Tiryaki iPhone'da (Expo Go, giriş yapılmadan, `main` @ `d0bb8a4`) şu akışı sorunsuz denedi: görev seç → odak başlat → duraklat/devam → bitiş bildirimi → uygulamayı kapatıp açınca oturumlar ve görevin toplam odak süresi korunuyor. Bu, S04, S05 (iptal hariç), S07 ve S08 maddelerine dair gayriresmî bir işarettir; maddeler tek tek, kayıtla denenmediği için G olarak işaretlenmedi.

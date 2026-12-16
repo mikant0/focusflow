@@ -5,11 +5,11 @@
 | **Test** | T10: Sistem testi / ölçüm |
 | **Gereksinim** | NFR-01 (performans verimliliği) |
 | **Başarı ölçütü** | (A) 20 soğuk açılışın **en az 19'u ≤ 3 sn** · (B) 25 dk odak oturumunda **sapma ≤ 2 sn** |
-| **Yürüten** | Emir Biçen (B2 senaryosu: İlker Tiryaki) |
-| **Tarih / yer** | ____ / ____ |
-| **Uygulama sürümü** | main, commit `_______` |
-| **Cihaz** | iPhone (Emir) · Model: ________ · iOS sürümü: ________ · Pil: %____ |
-| **Çalıştırma biçimi** | ☐ Release derlemesi (`npx expo run:ios --configuration Release --device`) ☐ Expo Go |
+| **Yürüten** | B1, B2, B3 ölçümleri: İlker Tiryaki · değerlendirme ve form: Emir Biçen |
+| **Tarih** | B2: 9 Aralık 2026 · B1, B3: 2026-12 (İlker) · A: ölçülemedi |
+| **Uygulama sürümü** | B2: `main` @ `374db7c` · B1, B3: `main` @ `d0bb8a4` |
+| **Cihaz** | iPhone (İlker) · Model ve iOS sürümü bildirilmedi |
+| **Çalıştırma biçimi** | ☐ Release derlemesi (`npx expo run:ios --configuration Release --device`) ☒ Expo Go, giriş yapılmadan |
 
 > **Neden release derlemesi?** Expo Go ve geliştirme sunucusu (Metro) açılışa paket indirme ve
 > geliştirici araçlarının yükünü ekler; ölçülen süre gerçek uygulamanınkinden uzun çıkar. Release
@@ -53,9 +53,9 @@
 | 9 | | | | 19 | | | |
 | 10 | | | | 20 | | | |
 
-**Özet:** ≤ 3 sn olan deneme sayısı: ____ / 20 · Ortalama: ____ sn · En yavaş: ____ sn · Medyan: ____ sn
+**Özet:** Bu dönemde **ölçülemedi**: ekibin test için kullanabileceği cihaz/süre kalmadı. Değer girilmedi; tablo bir sonraki ölçüm için boş bırakıldı.
 
-**Sonuç (A):** ☐ Geçti (≥ 19/20) ☐ Kaldı
+**Sonuç (A):** ☐ Geçti (≥ 19/20) ☐ Kaldı ☒ Ölçülemedi
 
 ## B. 25 dakikalık oturumda zamanlayıcı sapması
 
@@ -86,21 +86,25 @@ bir saat (ör. time.is) ya da kronometre kullanılır.
 
 | Senaryo | T0 (ss:dd:sn) | Beklenen bitiş | T1 (gerçek bitiş) | Bitiş nasıl görüldü? (sayaç / bildirim) | Sapma (sn) | ≤ 2 sn? |
 |---|---|---|---|---|---|---|
-| B1 | | | | | | |
+| B1 | 22:40:57 | 23:05:57 | 23:05:57 | Sayaç 00:00 | **0** | ✅ |
 | B2 | 22:09:25 | 22:34:25 | 22:34:24 | Sayaç 00:00 (bitiş bildirimi de geldi) | **−1** | ✅ |
-| B3 | | | | | | |
+| B3 | 23:06:27 | 23:33:46 | 23:33:46 | Sayaç 00:00 | **0** | ✅ (bkz. sınırlama) |
 
 **B2 notu (9 Aralık, İlker Tiryaki):** İlker'in iPhone'u, Expo Go, giriş yapılmadan, `main`. Telefon 1. dakikada
 kilitlendi; ara kontrol planlanan 20. dakika yerine 22. dakikada (22:31:28) yapıldı, o anda kalan süre 2:56
 (beklenen 2:57, ölçüm/okuma payı içinde). Bitiş bildirimi geldi; uygulama kapatılıp açılınca oturumlar
-korunuyordu (önceki günün oturumu dahil). Eksik bilgi: commit kodu, telefon modeli ve iOS sürümü İlker'den istendi.
+korunuyordu (önceki günün oturumu dahil). Commit: `374db7c`. Telefon modeli ve iOS sürümü bildirilmedi.
 
-**Sonuç (B):** ☐ Geçti (üç senaryoda da \|sapma\| ≤ 2 sn) ☐ Kaldı · **Ara durum (9 Aralık):** B2 geçti; B1 ve B3 10 Aralık'ta ölçülecek.
+**B1 ve B3 notu (İlker Tiryaki):** İlker'in iPhone'u, Expo Go, giriş yapılmadan, `main` @ `d0bb8a4`, referans saat time.is, bitiş = sayacın 00:00 olduğu an. B3'te 5. dakikada (23:11:27, sayaç 20:00) duraklatıldı, duraklama 2:19 sürdü; beklenen bitiş = devam anı + 20:00 = 23:33:46.
+
+**B3 sınırlaması:** Devam anı referans saatten okunmadı, sayaçtan hesaplandı. Bu yüzden beklenen bitiş ölçülen bitişe bağlı ve B3'ün 0 sn sapması duraklatma sonrası doğruluğu **bağımsız olarak kanıtlamıyor**; yalnızca akışın (duraklat → devam → bitiş) sorunsuz çalıştığını gösteriyor. Duraklatma doğruluğu birim düzeyde T02 ile test ediliyor.
+
+**Sonuç (B):** ☒ Geçti (üç senaryoda da \|sapma\| ≤ 2 sn: B1 0 sn, B2 −1 sn, B3 0 sn) ☐ Kaldı
 
 ## Genel sonuç ve kanıt
 
 - [ ] Ekran kayıtları ekip klasörüne yüklendi (dosya adları: `T10-A-01.mp4` … `T10-B3.mp4`). Kayıtlarda kişisel bildirim/mesaj görünmüyor.
-- [ ] Sonuçlar `docs/test-matrisi.md` T10 satırına işlendi.
+- [x] Sonuçlar `docs/test-matrisi.md` T10 satırına işlendi.
 - [ ] Kalan bir sınırlama ya da hata varsa issue açıldı: #____
 
-**T10 sonucu:** ☐ Geçti (A ve B) ☐ Kaldı · **Ara durum (9 Aralık):** kısmi, yalnızca B2 ölçüldü · **Sınırlamalar:** Expo Go ile ölçüm (B2)
+**T10 sonucu:** ☐ Geçti (A ve B) ☐ Kaldı ☒ **Kısmi:** B (zamanlayıcı sapması) geçti, A (soğuk açılış) ölçülemedi · **Sınırlamalar:** Expo Go ile ölçüm; ekran kaydı yok; B3'te devam anı sayaçtan hesaplandı; cihaz modeli/iOS sürümü bildirilmedi
