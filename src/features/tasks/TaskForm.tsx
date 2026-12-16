@@ -117,7 +117,7 @@ export function TaskForm({ mode, initial = EMPTY, onSubmit, onCancel }: Props) {
       <View style={[styles.row, styles.spaced]}>
         <TextInput
           accessibilityLabel={labels.category}
-          placeholder="Kategori (isteğe bağlı)"
+          placeholder="Kategori, ör. Okul (isteğe bağlı)"
           placeholderTextColor={colors.muted}
           value={category}
           onChangeText={(text) => {

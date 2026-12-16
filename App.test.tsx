@@ -8,18 +8,23 @@ jest.mock('./src/features/timer/notifications', () => ({
 }));
 
 describe('App', () => {
-  it('açılışta odak ekranını ve yalnızca aktif sekmenin etiketini gösterir', async () => {
+  // T11 bulgusu (#55): sekme adları yalnızca seçiliyken yazınca Görevler zor bulunuyordu.
+  it('açılışta odak ekranını gösterir; tüm sekmelerin adı görünür, Odak seçilidir', async () => {
     await render(<App />);
     expect(screen.getByText('Odak zamanlayıcı')).toBeTruthy();
-    expect(screen.getByText('Odak')).toBeTruthy();
-    expect(screen.queryByText('Görevler')).toBeNull();
+    for (const label of ['Odak', 'Görevler', 'Alışkanlık', 'Özet', 'Ayarlar']) {
+      expect(screen.getByText(label)).toBeTruthy();
+    }
+    expect(screen.getByLabelText('Odak').props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByLabelText('Görevler').props.accessibilityState).toEqual({ selected: false });
   });
 
   it('kayan sekme çubuğundan basınca ilgili modül ekranına geçer', async () => {
     await render(<App />);
     await fireEvent.press(screen.getByLabelText('Görevler'));
     expect(await screen.findByLabelText('Yeni görev başlığı')).toBeTruthy();
-    expect(screen.queryByText('Odak')).toBeNull();
+    expect(screen.getByLabelText('Görevler').props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByLabelText('Odak').props.accessibilityState).toEqual({ selected: false });
 
     await fireEvent.press(screen.getByLabelText('Özet'));
     expect(screen.getByText('Haftalık Özet')).toBeTruthy();
