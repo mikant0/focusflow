@@ -5,7 +5,7 @@ test dosyasına bağlıdır. G1 (gereksinim onayı) ve G4 (demo onayı) kapılar
 
 - **Sahibi:** Emir Biçen (Kalite / Test)
 - **Güncelleme kuralı:** Bir testi ekleyen ya da durumunu değiştiren PR, bu tablodaki satırı da günceller.
-- **Son güncelleme:** 13 Aralık 2026
+- **Son güncelleme:** 15 Aralık 2026
 
 Durum: ✅ main'de ve CI'da yeşil · 🟡 PR'da (inceleme bekliyor) · ⏳ henüz yazılmadı
 
@@ -27,7 +27,7 @@ Durum: ✅ main'de ve CI'da yeşil · 🟡 PR'da (inceleme bekliyor) · ⏳ hen�
 
 | Test | Ne doğrulanır | Gereksinim | Seviye | Teknik | Sorumlu | Kanıt | Durum |
 |---|---|---|---|---|---|---|---|
-| T10 | 20 soğuk açılışın ≥ 19'u ≤ 3 sn; 25 dk oturumda sapma ≤ 2 sn | NFR-01 | Sistem | Ölçüm | Emir | [t10-performans-olcumu.md](t10-performans-olcumu.md): **B2 (arka plan) ✅ −1 sn** (9 Aralık, İlker); A, B1, B3 10 Aralık'ta | 🟡 kısmi |
+| T10 | 20 soğuk açılışın ≥ 19'u ≤ 3 sn; 25 dk oturumda sapma ≤ 2 sn | NFR-01 | Sistem | Ölçüm | Emir (ölçüm: İlker) | [t10-performans-olcumu.md](t10-performans-olcumu.md): **B ✅** B1 0 sn · B2 −1 sn · B3 0 sn (iPhone, Expo Go); **A ölçülemedi** | 🟡 kısmi |
 | T11 | 5 kişiden ≥ 4'ü yardımsız görev ekleyip odak başlatır, her biri ≤ 60 sn | NFR-02 | Kabul | Kullanıcı testi | Esra | [Kullanıcı testi formu](t11-kullanici-testi.md) (2026-12-09, iPhone 15, 5 katılımcı) | ✅ 4/5 |
 | T12 | Hesap silme sonrası kullanıcıya ait kayıt kalmaz; log'da kişisel veri yok | FR-08, NFR-07 | Sistem | Black-box | Enes | `src/features/auth/accountDeletion.emulator.test.ts` (`npm run test:rules`, Auth + Firestore Emulator), `accountDeletion.test.ts`, `authService.test.ts`, `AuthScreen.test.tsx` | ✅ #32 |
 
@@ -42,11 +42,12 @@ Durum: ✅ main'de ve CI'da yeşil · 🟡 PR'da (inceleme bekliyor) · ⏳ hen�
 | Sır taraması | R3 · G3 | Gitleaks | Bulgu 0 | ✅ #27 |
 | İnceleme onayı | G2 | `review-guard.yml` | Her PR'da ≥ 1 ekip arkadaşı onayı | 🟡 bu PR |
 | Bağımlılık güvenliği | R6 · G3 | Dependabot, `npm audit` | Kritik/yüksek bulgu 0 | ✅ 0 kritik, 0 yüksek (`firebase` 13.5.0; [kalite-raporu.md §5](kalite-raporu.md#5-bağımlılık-güvenliği-g3-r6)) |
-| Uyumluluk smoke testi | NFR-06 | Android 10+ ve iOS 15+ cihaz | 14 maddelik kontrol listesi geçer ([nfr06-uyumluluk-smoke-testi.md](nfr06-uyumluluk-smoke-testi.md)); bu tur **yalnızca iOS**, Android kapsam dışı | ⏳ Sprint 4 |
+| Uyumluluk smoke testi | NFR-06 | Android 10+ ve iOS 15+ cihaz | 14 maddelik kontrol listesi geçer ([nfr06-uyumluluk-smoke-testi.md](nfr06-uyumluluk-smoke-testi.md)); kontrol listesi bu dönemde **uygulanamadı**; iPhone'da ana akış gözlemi (İlker) var | ❌ yapılamadı |
 
 ## Eksikler ve takip
 
-- T10: B2 ölçüldü ve geçti; A (20 soğuk açılış), B1 ve B3 10 Aralık'ta iPhone'da ölçülecek. NFR-06 smoke testi aynı gün (yalnızca iOS).
+- T10: B1, B2, B3 ölçüldü ve geçti (sapma 0 / −1 / 0 sn, hedef ±2 sn). B3'te devam anı sayaçtan hesaplandığı için duraklatma sonrası doğruluk bağımsız kanıtlanmadı (formda sınırlama). A (20 soğuk açılış) cihaz/süre kalmadığı için bu dönemde ölçülemedi.
+- NFR-06: 14 maddelik smoke testi bu dönemde uygulanamadı. İlker iPhone'da görev seç → başlat → duraklat/devam → bitiş bildirimi → uygulamayı kapatıp açınca oturumların ve toplam odak süresinin korunması akışını sorunsuz denedi; bu kontrol listesinin yerine geçmez, kısmi gözlem olarak kayıtlı.
 - T11 kullanıcı testi yapıldı (4/5 başarılı, ölçüt ≥ 4/5). Bulgu: Görevler sekmesi alt menüde adsız simge olduğu için zor bulunuyor; ayrıntı ve öneriler formda.
 - T05 (#30), T08 (#26), T09 (#31) ve T12 (#32) CI'daki `npm run test:rules` adımında Auth + Firestore Emulator üzerinde koşuyor.
 - `main` dal koruması (PR zorunlu, ≥ 1 onay, CI yeşil) repo ayarı olarak bekliyor (#17).
