@@ -50,6 +50,6 @@ jobs:
       - name: SonarCloud analizi
         # Dependabot PR'ları depo sırlarını göremez, bu yüzden atlanır.
         if: github.actor != 'dependabot[bot]'
-        uses: SonarSource/sonarqube-scan-action@v8.5.1
+        uses: SonarSource/sonarqube-scan-action@v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
